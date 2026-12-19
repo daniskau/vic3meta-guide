@@ -1,8 +1,87 @@
 # VIC3 // Netrunner META Companion (`vic3meta-guide`)
 
-A fast, lightweight, offline-first **native Rust GUI** companion app for **Victoria 3 (Patch 1.15.3 "Ivan-Chai" / *State & Revolution*)** targeting **Windows 11 (x86_64)** — styled as a **Cyberpunk 2077 / Night City Netrunner HUD** with chamfered polygon panels, tactical grid + scanline backdrop, Cyber Yellow (`#FCEE0A`) / Netrunner Cyan (`#00F0FF`) / Crimson (`#FF2A6D`) neon telemetry, and segmented progress bars.
+A fast, lightweight, offline-first **native Rust GUI** companion app for **Victoria 3 (Patch 1.15.3 "Ivan-Chai" / *State & Revolution*)** targeting **Windows 11 (x86_64)** — styled as a **Cyberpunk 2077 / Night City Netrunner HUD** with chamfered panels, tactical grid backdrop, Cyber Yellow (`#FCEE0A`) / Netrunner Cyan (`#00F0FF`) / Crimson (`#FF2A6D`) neon telemetry, and an **Always-On-Top** pin mode for Borderless Fullscreen play.
 
-Built with `eframe` / `egui` (`glow`) for tiny binary size (~3.7 MB), instant startup, and an **Always-On-Top** pin mode for Borderless Fullscreen play.
+---
+
+## Quick Download (Windows 11 — No Setup Needed)
+
+Just want to run the app without installing Rust or developer tools?
+
+- **Direct Download (Latest `.exe`):** [`vic3meta-guide.exe`](https://github.com/daniskau/vic3meta-guide/releases/latest/download/vic3meta-guide.exe)
+- **All Releases:** [GitHub Releases Page](https://github.com/daniskau/vic3meta-guide/releases/latest)
+
+### How to Run
+1. Download **`vic3meta-guide.exe`** from the link above (~3.7 MB standalone executable — no installer or extra files needed).
+2. Double-click **`vic3meta-guide.exe`** to launch.
+3. **If Windows SmartScreen appears** (*"Windows protected your PC"*): this is normal for unsigned open-source `.exe` files. Click **More info** → **Run anyway**.
+
+*(Tip: Click **PIN ON TOP** in the top bar while playing Victoria 3 in Borderless Fullscreen.)*
+
+---
+
+## How to Build From Source (Windows 11 x64)
+
+### 1. Install Prerequisites
+Open **PowerShell** and install **Git** and **Rust**:
+
+```powershell
+# Install Git
+winget install --id Git.Git -e
+
+# Install Rust (via rustup)
+winget install --id Rustlang.Rustup -e
+```
+*(Or download `rustup-init.exe` directly from https://rustup.rs.)*
+
+Next, install **one** linker toolchain:
+
+- **Option A — MSVC (default Rust on Windows):**
+  Install **Visual Studio Build Tools** with the **"Desktop development with C++"** workload:
+  ```powershell
+  winget install --id Microsoft.VisualStudio.2022.BuildTools -e
+  ```
+- **Option B — Lightweight GNU Toolchain (no Visual Studio needed):**
+  ```powershell
+  rustup default stable-x86_64-pc-windows-gnu
+  winget install --id BrechtSanders.WinLibs.POSIX.UCRT -e
+  ```
+
+> **Important:** Close and **reopen PowerShell** after installing prerequisites so your `PATH` updates.
+
+### 2. Clone the Repository
+```powershell
+git clone https://github.com/daniskau/vic3meta-guide.git
+cd vic3meta-guide
+```
+
+### 3. Run Unit Tests (Optional)
+```powershell
+cargo test
+```
+
+### 4. Build the Release Executable
+```powershell
+cargo build --release
+```
+This compiles an optimized, stripped standalone binary with no console window at:
+`target\release\vic3meta-guide.exe`
+
+### 5. Run the App
+```powershell
+.\target\release\vic3meta-guide.exe
+```
+
+### Quick Troubleshooting
+- **`'cargo' is not recognized`**: Close and reopen PowerShell after installing Rust so `%USERPROFILE%\.cargo\bin` is loaded on `PATH`.
+- **`link.exe` not found (MSVC)**: Open *Visual Studio Installer* → **Modify** → enable **"Desktop development with C++"** (ensure the Windows 10/11 SDK is checked).
+- **`dlltool.exe` not found (GNU)**: Install WinLibs (`winget install --id BrechtSanders.WinLibs.POSIX.UCRT -e`) and restart PowerShell.
+
+---
+
+## Automated GitHub Releases
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `cargo test` and `cargo build --release --locked` on `windows-latest` for every push and PR to `main` (uploading `vic3meta-guide.exe` as a workflow artifact). Pushing a version tag like `v0.2.0` automatically creates a GitHub Release with `vic3meta-guide.exe` attached.
 
 ---
 
@@ -31,25 +110,6 @@ Covers modern Victoria 3 mechanics through **1.9 (World Market/Companies)**, **1
 3. **Army & 4-Class Navy Builder** — Army `50/50 Standard`, `100% Inf Defense`, `50/50 Cav Blitz`, `50/40/10 Combined` + mobilization options & supply estimates; **4-Class Navy** (`Balanced Battlefleet`, `Torpedo/Sub Wolfpack`, `Overseas Expeditionary`) with Capital/Cruiser/Torpedo/Supply counts & safe landing capacity.
 4. **Infamy, Power Bloc & 1.15 Treaties** — Decay rate, years to `<25` / `0`, coalition alerts, `Become Protectorate/Tributary`, and 1.15 War Support reminders.
 5. **State & MAPI Hub Scanner** — Scores Construction / Heavy Industry / Consumer Trade roles with **Copper Mines (1.15 Electrics)** and Coaling Port traits.
-
----
-
-## Running on Windows 11 (x86_64)
-
-```powershell
-# Run unit tests
-cargo test
-
-# Build optimized standalone executable (LTO + stripped)
-cargo build --release
-
-# Launch the app
-.\target\release\vic3meta-guide.exe
-```
-
-> **Note for GNU toolchain (`x86_64-pc-windows-gnu`)**: Ensure MinGW-w64 binutils (`dlltool.exe`) is on `PATH` (e.g. `winget install BrechtSanders.WinLibs.POSIX.UCRT`).
-
-GitHub Actions (`.github/workflows/ci.yml`) also builds and uploads `vic3meta-guide.exe` on every push to `main`.
 
 ## License
 
