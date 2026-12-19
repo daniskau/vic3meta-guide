@@ -153,8 +153,8 @@ pub fn generate_roadmap(country: &CountryProfile, direction: PlayDirection) -> V
         id: format!("{}_{}_l_oil", country.id, direction.short_label()),
         phase: RoadmapPhase::LateGame,
         category: "Resources",
-        title: "Eliminate Oil, Rubber & Electricity Shortages".to_string(),
-        detail: "Transition to Arc-Welded Construction & Oil PMs gradually as Baku/Texas/Khuzestan/Borneo/Congo supply ramps up. Never flip every factory to Oil on the same day.".to_string(),
+        title: "Eliminate Oil, Rubber, Copper & Electricity Shortages (1.15)".to_string(),
+        detail: "Transition to Arc-Welded Construction & Oil PMs gradually as Baku/Texas/Khuzestan/Borneo/Congo Oil & Rubber ramp up, and expand Copper Mines (Chile/Peru/USA/SW England/Katanga) before Electricity demand explodes.".to_string(),
         priority: StepPriority::High,
     });
 
@@ -232,6 +232,7 @@ impl ConstructionPM {
 pub struct GoodDemand {
     pub name: &'static str,
     pub units: f64,
+    #[allow(dead_code)]
     pub base_price: f64,
     pub adjusted_cost: f64,
 }
@@ -685,10 +686,10 @@ pub fn recommend_next_law(
         EconomicLaw::LaissezFaire if direction == PlayDirection::EgalitarianSnowball => {
             recs.push(LawRecommendation {
                 category: "Economic System",
-                target_law: "Cooperative Ownership",
+                target_law: "Factory Councils → Council Republic → Cooperative Ownership (1.15)",
                 score: 92,
                 impact: "GAME-CHANGING",
-                rationale: "Once industrial base is built, Cooperative Ownership skyrockets lower/middle SoL past 28+.",
+                rationale: "In Patch 1.15 (State & Revolution), Factory Councils is a hard prerequisite for Council Republic — engage socialist movements, then pivot to Cooperative Ownership to skyrocket SoL past 28+.",
                 supporters: "Trade Unions, Vanguard/Anarchist leaders",
                 opposers: "Industrialists, Landowners (Watch revolution!)",
             });
@@ -1033,23 +1034,71 @@ pub fn calc_army_plan(
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NavyDoctrine {
+    BalancedScreen,
+    TorpedoPack,
+    Expeditionary,
+}
+
+impl NavyDoctrine {
+    pub const ALL: [NavyDoctrine; 3] = [
+        NavyDoctrine::BalancedScreen,
+        NavyDoctrine::TorpedoPack,
+        NavyDoctrine::Expeditionary,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            NavyDoctrine::BalancedScreen => "Balanced Battlefleet (25/25/35/15)",
+            NavyDoctrine::TorpedoPack => "Torpedo / Sub Wolfpack (10/20/55/15)",
+            NavyDoctrine::Expeditionary => "Overseas Invasion & Supply (20/20/30/30)",
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct NavyPlan {
-    pub light_ships: u32,
     pub capital_ships: u32,
+    pub cruisers: u32,
+    pub torpedo_escorts: u32,
+    pub supply_ships: u32,
     pub max_invasion_battalions: u32,
     pub recommendation: &'static str,
 }
 
-pub fn calc_navy_plan(total_flotillas: u32) -> NavyPlan {
-    let total = total_flotillas.max(2);
-    let capital_ships = total / 2;
-    let light_ships = total - capital_ships;
+pub fn calc_navy_plan(total_ships: u32, doctrine: NavyDoctrine) -> NavyPlan {
+    let total = total_ships.max(4);
+    let (cap_r, cru_r, torp_r) = match doctrine {
+        NavyDoctrine::BalancedScreen => (0.25_f64, 0.25_f64, 0.35_f64),
+        NavyDoctrine::TorpedoPack => (0.10_f64, 0.20_f64, 0.55_f64),
+        NavyDoctrine::Expeditionary => (0.20_f64, 0.20_f64, 0.30_f64),
+    };
+    let capital_ships = (total as f64 * cap_r).round() as u32;
+    let cruisers = (total as f64 * cru_r).round() as u32;
+    let torpedo_escorts = (total as f64 * torp_r).round() as u32;
+    let supply_ships = total.saturating_sub(capital_ships + cruisers + torpedo_escorts);
+    let combat_hull_count = total.saturating_sub(supply_ships);
+
+    let recommendation = match doctrine {
+        NavyDoctrine::BalancedScreen => {
+            "Post-1.13 META all-rounder: heavy Capitals anchor fire, Cruisers scout, Torpedo Craft screen & punish. Assign ONE high-rank admiral per fleet and toggle 1.15 Auto-Replace ON."
+        }
+        NavyDoctrine::TorpedoPack => {
+            "Cost-effective Wolfpack: spams Destroyers/Torpedo Boats/Subs to shred unscreened Capital blobs and choke World Market trade routes. Watch for 1.15 Cold System sea freezes!"
+        }
+        NavyDoctrine::Expeditionary => {
+            "Built for global naval projection & landings: extra Supply Ships prevent overseas attrition. Pair with owned ports/coaling stations near target theaters."
+        }
+    };
+
     NavyPlan {
-        light_ships,
         capital_ships,
-        max_invasion_battalions: total,
-        recommendation: "Keep 50% Light / 50% Capital for balanced combat + raiding. Split a small Light fleet to raid enemy sea nodes during GP wars.",
+        cruisers,
+        torpedo_escorts,
+        supply_ships,
+        max_invasion_battalions: combat_hull_count.max(supply_ships * 2).min(total),
+        recommendation,
     }
 }
 
@@ -1129,6 +1178,7 @@ pub fn calc_infamy_plan(
 pub struct StateTraits {
     pub has_iron: bool,
     pub has_coal: bool,
+    pub has_copper: bool,
     pub has_wood: bool,
     pub has_sulfur: bool,
     pub has_lead: bool,
@@ -1161,6 +1211,10 @@ pub fn evaluate_state_hub(t: StateTraits) -> StateHubReport {
     if t.has_coal {
         construction += 28;
         heavy += 32;
+    }
+    if t.has_copper {
+        heavy += 22;
+        construction += 10;
     }
     if t.has_wood {
         construction += 18;
@@ -1222,6 +1276,9 @@ pub fn evaluate_state_hub(t: StateTraits) -> StateHubReport {
     if t.has_gold {
         build_stack.push("Max out Gold Mines immediately (free minting!)");
     }
+    if t.has_copper {
+        build_stack.push("Copper Mines (demand spikes massively with Electricity, Power Plants & Radios in 1.15!)");
+    }
     if t.has_iron && t.has_coal {
         build_stack.push("Stack Construction Sectors + Iron/Coal Mines + Tooling Workshops");
         build_stack.push("Steel Mills + Motor Industries (add Railways early for infra)");
@@ -1276,7 +1333,7 @@ mod tests {
     fn test_data_integrity() {
         assert_eq!(playable_countries().len(), 24);
         assert_eq!(archetypes().len(), 4);
-        assert!(meta_guides().len() >= 25);
+        assert!(meta_guides().len() >= 30);
         for dir in PlayDirection::ALL {
             let p = direction_profile(dir);
             assert!(!p.tagline.is_empty());
@@ -1359,10 +1416,12 @@ mod tests {
         assert_eq!(army.cavalry, 0);
         assert!(army.avg_offense > 35.0);
 
-        let navy = calc_navy_plan(60);
-        assert_eq!(navy.light_ships, 30);
-        assert_eq!(navy.capital_ships, 30);
-        assert_eq!(navy.max_invasion_battalions, 60);
+        let navy = calc_navy_plan(100, NavyDoctrine::BalancedScreen);
+        assert_eq!(navy.capital_ships, 25);
+        assert_eq!(navy.cruisers, 25);
+        assert_eq!(navy.torpedo_escorts, 35);
+        assert_eq!(navy.supply_ships, 15);
+        assert!(navy.max_invasion_battalions >= 80);
     }
 
     #[test]
@@ -1379,6 +1438,7 @@ mod tests {
         let silesia = StateTraits {
             has_iron: true,
             has_coal: true,
+            has_copper: true,
             has_wood: true,
             has_river_mapi: true,
             has_large_pop: true,
@@ -1387,5 +1447,6 @@ mod tests {
         let rep = evaluate_state_hub(silesia);
         assert!(rep.construction_score >= 95);
         assert_eq!(rep.best_role, "Premier Construction & MAPI Hub");
+        assert!(rep.build_stack.iter().any(|s| s.contains("Copper")));
     }
 }

@@ -9,14 +9,14 @@ mod ui;
 fn main() -> eframe::Result<()> {
     let native_options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("Vic3 META Companion")
-            .with_inner_size([1280.0, 820.0])
-            .with_min_inner_size([960.0, 640.0]),
+            .with_title("VIC3 // Netrunner META Companion (1.15.3)")
+            .with_inner_size([1280.0_f32, 820.0_f32])
+            .with_min_inner_size([960.0_f32, 640.0_f32]),
         ..Default::default()
     };
 
     eframe::run_native(
-        "Vic3 META Companion",
+        "VIC3 // Netrunner META Companion (1.15.3)",
         native_options,
         Box::new(|cc| Ok(Box::new(ui::Vic3App::new(cc)))),
     )

@@ -1,57 +1,40 @@
-# Victoria 3 META Companion (`vic3meta-guide`)
+# VIC3 // Netrunner META Companion (`vic3meta-guide`)
 
-A fast, lightweight, offline-first **native Rust GUI** companion app for **Victoria 3** targeting **Windows 11 (x86_64)**. Built with `eframe` / `egui` (`glow`) for tiny binary size, instant startup, and minimal RAM usage while running alongside the game (including an **Always-On-Top** pin mode for borderless fullscreen).
+A fast, lightweight, offline-first **native Rust GUI** companion app for **Victoria 3 (Patch 1.15.3 "Ivan-Chai" / *State & Revolution*)** targeting **Windows 11 (x86_64)** — styled as a **Cyberpunk 2077 / Night City Netrunner HUD** with chamfered polygon panels, tactical grid + scanline backdrop, Cyber Yellow (`#FCEE0A`) / Netrunner Cyan (`#00F0FF`) / Crimson (`#FF2A6D`) neon telemetry, and segmented progress bars.
+
+Built with `eframe` / `egui` (`glow`) for tiny binary size (~3.7 MB), instant startup, and an **Always-On-Top** pin mode for Borderless Fullscreen play.
 
 ---
 
 ## Features
 
-### 1. Country & Direction Launcher
-- **24 curated starting countries** with aliases (`uk`, `usa`, `china`, `ottomans`, etc.): Great Britain, France, Prussia, Austria, Russia, United States, Great Qing, Japan, Ottoman Empire, Spain, Brazil, Belgium, Sweden, Sardinia-Piedmont, Two Sicilies, Netherlands, East India Company, Egypt, Persia, Sikh Empire, Korea, Mexico, Sokoto, and Dai Nam.
-- **Custom country support**: type *any* country in Victoria 3 and choose one of **4 tailored archetypes** (European/Recognized Minor, Unrecognized Major, Unrecognized Minor, Colonial/Vassal Subject).
-- **8 strategic play directions**:
-  - Hyper-Industrial GDP Maxing
-  - Map Painting & World Domination
-  - Playing Tall & Max SoL
-  - Colonial & World Market Monopoly
-  - Unrecognized Modernization & Recognition
-  - Subject Swarm & Power Bloc Dominance
-  - Fast Unification / Formable Rush
-  - Trade Union & Cooperative Snowball
-- **Recent campaigns** quick-resume strip and local auto-persistence across restarts (including checklist progress, active laws, and campaign notes).
+### 1. Country & Strategic Directive Launcher
+- **24 curated starting countries** with aliases (`uk`, `usa`, `china`, `ottomans`, etc.) plus **4 custom country archetypes** so any country you type gets a tailored plan.
+- **8 strategic play directions** with `[FIT]` badges highlighting recommended pairings, recent links quick-resume, and local auto-persistence.
 
 ### 2. Tailored Campaign Roadmap
-- Interactive phase-by-phase checklist (**Day 0**, **Early Game 1836–1854**, **Mid Game 1855–1884**, **Late Game 1885–1936**) combining country-specific openers, key MAPI resource states, bottlenecks, signature mechanics, recommended Power Bloc & Companies, and direction milestones.
-- Progress bar, priority badges (`CRITICAL`, `HIGH`, `META`), phase filters, and hide-completed toggle.
+- Interactive phase-by-phase checklist (**Day 0**, **Early 1836–1854**, **Mid 1855–1884**, **Late 1885–1936**) covering country openers, MAPI resource states (including **1.15 Copper**), bottlenecks, signature mechanics, Power Bloc & Company picks, and direction milestones.
 
-### 3. Searchable v1.9+ META Compendium
-- Instant keyword search, Category filters, and Era filters across **30 deep strategy guides** covering:
-  - Construction Loop, MAPI, Deficit Spending & Interest Math, Depeasanting, Laissez-Faire, Early Gold Rushes
-  - Breaking Landowners & Corn Laws, Economic/Taxation Tier Lists, Institutions, Consumption Taxes, Multiculturalism
-  - Early/Mid/Late Tech Rush Orders & University Innovation Cap Math
-  - Companies & Charters (`1.9+`), Prestige Goods, World Market Trade Centers & Treaties, Oil/Rubber Monopolies
-  - Power Bloc Types & S-Tier Principles, Infamy Thresholds, Zero-Infamy Diplomatic Tricks
-  - **50/50 Infantry/Artillery** Army Meta, Attack/Defense General Splitting, Mobilization Options, 50/50 Navy & Penalty-Free Invasions
-  - Signature Country Openers (Super Germany, Great Qing, Meiji Japan, Peaceful 1B+ GDP USA)
+### 3. Patch 1.15.3 META Archive (`32` Guides)
+Covers modern Victoria 3 mechanics through **1.9 (World Market/Companies)**, **1.13 (Naval Overhaul)**, and **1.15.3 ("Ivan-Chai" / *State & Revolution*)**:
+- **Construction Loop & PM Staggering** (depressing inputs -15% to -30% first, state-by-state transitions, 1.15.3 Bulk Building Actions)
+- **Copper Resource (1.15)** alongside Oil & Rubber (SW England, USA, Chile, Peru, Australia, Katanga, Northern Rhodesia; General Electric, Sumitomo, Norsk Hydro)
+- **Socialism & Politics Rework (1.15)** — **Factory Councils** prerequisite for **Council Republic**, autonomous Trade Union law pushing & purges, Regime Change exporting, flat political strength rebalance, Women's Suffrage female commanders
+- **Literacy Tuning (1.13+)** — slowed weekly literacy growth (0.5% → 0.1%) making early Public Schools + stacked Capital Universities critical
+- **Reworked War Support (1.15)** — dynamic 0–100% scale, no auto-capitulation at 0% (double-zero stalemate), **Mid-War Goal Enforcement**, and infamy-free **Mirror War Goals**
+- **Post-1.13 4-Class Navy Rework** — physical ships (Capital, Cruiser, Torpedo Craft, Supply), Ship Designer/Flagships, Torpedo/Sub Wolfpacks, single high-rank admiral per fleet, Coaling Stations, **1.15 Auto-Replace queue**, and **Cold System** sea freezes
+- **1.15.3 Treaty Articles** — *Become Protectorate* & *Become Tributary*
 
-### 4. Five Integrated Decision Tools
-1. **Construction Loop & Deficit Spending Calculator**: Wooden / Iron-Frame / Steel-Frame / Arc-Welded exact inputs, local market price % sliders, weekly cost & £/CP, recommended supporting building levels, treasury-safe sector count, and rank-aware deficit verdict.
-2. **Law Reform & Taxation Advisor**: Set current laws to get your **top 3 highest-impact next reforms** (with supporting/opposing IGs) plus a workforce-driven Taxation Law Yield Comparator (`Consumption-Based`, `Land-Based`, `Per Capita`, `Proportional`, `Graduated`).
-3. **Army & Navy Composition Builder**: Live splits for `50/50 Standard`, `100% Infantry Defense`, `50/50 Cav Blitz`, and `50/40/10 Combined`, general Attack/Defense recommendation, estimated Offense/Defense stats, wartime supply demand, and 50/50 Navy + penalty-free invasion capacity.
-4. **Infamy, Diplomacy & Power Bloc Advisor**: Projected infamy tier (`Reputable` → `Pariah`), annual decay rate with Influence bonus, years to `<25` and `0`, coalition alerts, and zero-infamy expansion reminders.
-5. **State & MAPI Hub Evaluator**: Check resource and modifier traits (Iron, Coal, Wood, Sulfur, Lead, Oil, Rubber, Gold, River +5% MAPI, Harbor, High Pop) to score Construction / Heavy Industry / Consumer Trade roles and get the ideal vertical building stack.
-
-### 5. Companion QoL
-- **Pin On Top** toggle keeps the window floating over Victoria 3 (Borderless Fullscreen).
-- **Era Switcher** (`1836`, `1855`, `1885`, `1910`) in the top bar.
-- Collapsible **Campaign Notes** scratchpad (auto-saved locally).
+### 4. Five Integrated Decision Calculators
+1. **Construction Loop & Deficit Calculator** — Wooden / Iron-Frame / Steel-Frame / Arc-Welded exact inputs, price % sliders, weekly cost, £/CP, supporting buildings, rank-aware deficit verdict.
+2. **Law Reform & Tax Yield Advisor** — Top 3 highest-ROI next reforms (reflects 1.15 Factory Councils → Council Republic path) + workforce-based taxation comparator.
+3. **Army & 4-Class Navy Builder** — Army `50/50 Standard`, `100% Inf Defense`, `50/50 Cav Blitz`, `50/40/10 Combined` + mobilization options & supply estimates; **4-Class Navy** (`Balanced Battlefleet`, `Torpedo/Sub Wolfpack`, `Overseas Expeditionary`) with Capital/Cruiser/Torpedo/Supply counts & safe landing capacity.
+4. **Infamy, Power Bloc & 1.15 Treaties** — Decay rate, years to `<25` / `0`, coalition alerts, `Become Protectorate/Tributary`, and 1.15 War Support reminders.
+5. **State & MAPI Hub Scanner** — Scores Construction / Heavy Industry / Consumer Trade roles with **Copper Mines (1.15 Electrics)** and Coaling Port traits.
 
 ---
 
 ## Running on Windows 11 (x86_64)
-
-### Option A: Build from Source
-On Windows 11, you can build with either the MSVC or GNU Rust toolchain:
 
 ```powershell
 # Run unit tests
@@ -64,34 +47,9 @@ cargo build --release
 .\target\release\vic3meta-guide.exe
 ```
 
-> **Note for GNU toolchain (`x86_64-pc-windows-gnu`)**: Ensure MinGW-w64 binutils (`dlltool.exe`) is on `PATH` (for example via WinLibs: `winget install BrechtSanders.WinLibs.POSIX.UCRT`).
->
-> **Note for MSVC toolchain (`x86_64-pc-windows-msvc`)**: Works out of the box with Visual Studio Build Tools ("Desktop development with C++").
+> **Note for GNU toolchain (`x86_64-pc-windows-gnu`)**: Ensure MinGW-w64 binutils (`dlltool.exe`) is on `PATH` (e.g. `winget install BrechtSanders.WinLibs.POSIX.UCRT`).
 
-### Option B: GitHub Actions Artifact
-Every push to `main` builds and uploads `vic3meta-guide-windows-x64` (`vic3meta-guide.exe`) via `.github/workflows/ci.yml`.
-
----
-
-## Project Layout
-
-```text
-src/
-├── main.rs            # Native window entrypoint (no console window in release)
-├── models.rs          # Domain types, law enums, campaign persistence schema
-├── theme.rs           # Victorian Grand Strategy dark theme & styled widgets
-├── engine.rs          # Roadmap generator, calculators & unit tests
-├── data/
-│   ├── countries.rs   # 24 country profiles + 4 custom archetypes
-│   ├── directions.rs  # 8 play direction blueprints
-│   └── meta_guides.rs # 30 modern Victoria 3 (1.9+) META entries
-└── ui/
-    ├── mod.rs         # Shell, top bar, sidebar, notes panel, persistence
-    ├── launcher.rs    # Country search + direction picker screen
-    ├── roadmap.rs     # Interactive campaign checklist view
-    ├── compendium.rs  # Searchable META guide browser
-    └── tools.rs       # All 5 interactive decision tools
-```
+GitHub Actions (`.github/workflows/ci.yml`) also builds and uploads `vic3meta-guide.exe` on every push to `main`.
 
 ## License
 

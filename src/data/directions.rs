@@ -43,9 +43,9 @@ static DIRECTIONS: &[DirectionProfile] = &[
             "Enact Proportional Taxation once wages dominate GDP.",
         ],
         late_milestones: &[
-            "Switch to Arc-Welded Buildings & Electrical Generation.",
+            "Switch to Arc-Welded Buildings & Electrical Generation (scale Copper mines first!).",
             "Run labor-saving PMs everywhere once peasant pool hits 0%.",
-            "Secure global Oil & Rubber via Trade Treaties, Subjects, or Conquest.",
+            "Secure global Oil, Rubber & Copper via Trade Treaties, Subjects, or Conquest.",
         ],
         recommended_companies: &[
             "Steel & Ironworks Co. (core construction loop)",
@@ -90,8 +90,8 @@ static DIRECTIONS: &[DirectionProfile] = &[
         ],
         late_milestones: &[
             "Enable full Mobilization Options (Chocolate, Liquor, Forced March, Radios, First Aid).",
-            "Maintain 50/50 Light/Capital Navy to guarantee penalty-free naval invasions.",
-            "Cross 100 Infamy knowingly once economy & army beat the entire world.",
+            "Maintain screened 4-class fleets (Capitals/Cruisers/Torpedo Craft/Supply) + single high-rank admirals.",
+            "Use 1.15 Mid-War Goal Enforcement to lock down territory before stalemate, and watch Cold System sea freezes.",
         ],
         recommended_companies: &[
             "Arms & Artillery Foundry (Krupp / Putilov / Schneider)",
@@ -327,13 +327,13 @@ static DIRECTIONS: &[DirectionProfile] = &[
     },
     DirectionProfile {
         direction: PlayDirection::EgalitarianSnowball,
-        tagline: "Empower Trade Unions, enact Cooperative Ownership, and create a high-SoL juggernaut.",
-        philosophy: "Build a massive capitalist industrial base first using Laissez-Faire to rapidly expand construction and depeasant everyone, then pivot sharply into Council Republic + Cooperative Ownership + Graduated Taxation to turn all dividends into explosive worker purchasing power.",
+        tagline: "Use Factory Councils to unlock Council Republic, empower Trade Unions, and skyrocket SoL.",
+        philosophy: "Build a massive capitalist industrial base first using Laissez-Faire to rapidly expand construction and depeasant everyone, then pivot through the 1.15 *State & Revolution* path: enact **Factory Councils** (often via insurrectionary socialist movement pressure!) to unlock **Council Republic + Cooperative Ownership + Graduated Tax**.",
         target_laws: &[
-            "Phase 1: Laissez-Faire (rapidly build factories & empower Workers!)",
-            "Phase 2: Council Republic + Cooperative Ownership (late-game SoL explosion)",
-            "Graduated Taxation + Public Health + Public Schools",
-            "Multiculturalism + Women's Suffrage (maximum workforce %)",
+            "Phase 1: Laissez-Faire (build factories fast & grow Trade Unions!)",
+            "Phase 2 (1.15): Factory Councils prerequisite → Council Republic",
+            "Phase 3: Cooperative Ownership + Graduated Taxation + Public Health/Schools",
+            "Multiculturalism + Women's Suffrage (max workforce + female commanders!)",
             "Compulsory Primary School + Old Age Pensions",
         ],
         preferred_bloc: "Ideological Union (or Trade League for raw materials)",
@@ -360,9 +360,9 @@ static DIRECTIONS: &[DirectionProfile] = &[
             "Build strong domestic consumer supply (Grain, Clothes, Furniture, Services).",
         ],
         late_milestones: &[
-            "Transition to Council Republic + Cooperative Ownership peacefully or via quick scripted path.",
-            "Watch lower/middle strata SoL explode as factory ownership transfers to workers.",
-            "Drop tax rates to compensate for booming consumer demand & keep construction humming.",
+            "In 1.15, Factory Councils is required for Council Republic — engage socialist movements carefully instead of expecting a trivial peaceful vote.",
+            "Expect Trade Unions to autonomously push laws and purge hostile leaders once Factory Councils are active (and you can export it via Regime Change!).",
+            "Drop tax rates after switching to Cooperative Ownership to supercharge consumer SoL past 28+.",
         ],
         recommended_companies: &[
             "Food & Grocery Conglomerate (cheap staples for all)",

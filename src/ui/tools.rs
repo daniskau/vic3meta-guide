@@ -1,17 +1,18 @@
-use egui::{ComboBox, ProgressBar, RichText, ScrollArea, Slider, Ui};
+use egui::{Color32, ComboBox, RichText, ScrollArea, Slider, Ui};
 
 use crate::engine::{
     calc_army_plan, calc_construction_loop, calc_infamy_plan, calc_navy_plan, calc_tax_comparison,
     evaluate_state_hub, recommend_next_law, ArmyDoctrine, ArmyTechTier, ConstructionPM,
-    VerdictLevel,
+    NavyDoctrine, VerdictLevel,
 };
 use crate::models::{
     CitizenshipLaw, EconomicLaw, EducationLaw, LandReformLaw, PolicingLaw, TaxationLaw, TradeLaw,
 };
 use crate::theme::{
-    card_frame, metric_tile, pill_badge, section_heading, subtle_box, verdict_box, ACCENT_GOLD,
-    ACCENT_GOLD_SOFT, COLOR_AMBER, COLOR_AMBER_BG, COLOR_BLUE, COLOR_BLUE_BG, COLOR_CRIMSON,
-    COLOR_CRIMSON_BG, COLOR_EMERALD, COLOR_EMERALD_BG, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY,
+    cyber_heading, cyber_metric_tile, cyber_panel, cyber_progress_bar, cyber_subtle_box,
+    cyber_tag, cyber_verdict_box, mono_font, ACCENT_YELLOW, ACCENT_YELLOW_SOFT, BORDER_CYAN_DIM,
+    BORDER_DIM, COLOR_AMBER, COLOR_AMBER_BG, COLOR_CRIMSON, COLOR_CRIMSON_BG, COLOR_CYAN,
+    COLOR_CYAN_BG, COLOR_GREEN, COLOR_GREEN_BG, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use crate::ui::Vic3App;
 
@@ -27,9 +28,9 @@ fn fmt_pounds(val: f64) -> String {
     }
 }
 
-fn verdict_colors(level: VerdictLevel) -> (egui::Color32, egui::Color32) {
+fn verdict_colors(level: VerdictLevel) -> (Color32, Color32) {
     match level {
-        VerdictLevel::Good => (COLOR_EMERALD, COLOR_EMERALD_BG),
+        VerdictLevel::Good => (COLOR_GREEN, COLOR_GREEN_BG),
         VerdictLevel::Warning => (COLOR_AMBER, COLOR_AMBER_BG),
         VerdictLevel::Danger => (COLOR_CRIMSON, COLOR_CRIMSON_BG),
     }
@@ -48,18 +49,18 @@ pub fn render_construction_tool(app: &mut Vic3App, ui: &mut Ui) {
     );
 
     ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
-        card_frame().show(ui, |ui| {
-            section_heading(ui, "Construction Loop & Deficit Spending Calculator");
+        cyber_panel(ui, BORDER_CYAN_DIM, Some(ACCENT_YELLOW), 12.0_f32, |ui| {
+            cyber_heading(ui, "Construction Loop & Deficit Calculator");
             ui.label(
-                RichText::new("Tune your Construction PM, sector count, weekly surplus, and local market price % to calculate exact goods demand, £/CP, and safe expansion.")
-                    .size(12.0)
+                RichText::new("Depress input goods (-15% to -30%) before upgrading Construction PMs, and stagger upgrades state-by-state in 1.15.")
+                    .size(11.5_f32)
                     .color(TEXT_SECONDARY),
             );
-            ui.add_space(10.0);
+            ui.add_space(10.0_f32);
 
             ui.columns(2, |cols| {
                 cols[0].horizontal(|ui| {
-                    ui.label("Production Method:");
+                    ui.label(RichText::new("PM:").font(mono_font(11.5_f32)).color(COLOR_CYAN));
                     ComboBox::from_id_salt("cons_pm")
                         .selected_text(app.cons_pm.label())
                         .show_ui(ui, |ui| {
@@ -69,36 +70,31 @@ pub fn render_construction_tool(app: &mut Vic3App, ui: &mut Ui) {
                         });
                 });
 
-                cols[0].add(
-                    Slider::new(&mut app.cons_sectors, 1..=200)
-                        .text("Construction Sectors"),
-                );
-
+                cols[0].add(Slider::new(&mut app.cons_sectors, 1..=200).text("Sectors"));
                 cols[0].add(
                     Slider::new(&mut app.cons_weekly_surplus, -250_000.0..=500_000.0)
-                        .text("Current Weekly Balance (£)")
+                        .text("Weekly Balance (£)")
                         .step_by(500.0),
                 );
-
                 cols[0].label(
                     RichText::new(format!(
-                        "Active Nation Rank: {} ({})",
-                        rank.label(),
+                        "// TARGET RANK: {} ({})",
+                        rank.label().to_uppercase(),
                         if rank.is_recognized() {
-                            "Low-interest debt ok"
+                            "LOW-INTEREST DEBT OK"
                         } else {
                             "STAY GREEN!"
                         }
                     ))
-                    .size(11.5)
-                    .color(TEXT_MUTED),
+                    .font(mono_font(10.5_f32))
+                    .color(if rank.is_recognized() { COLOR_CYAN } else { COLOR_CRIMSON }),
                 );
 
                 cols[1].label(
-                    RichText::new("Local Hub Price Modifiers (%)")
+                    RichText::new("// LOCAL HUB PRICE MODIFIERS (%)")
+                        .font(mono_font(10.5_f32))
                         .strong()
-                        .size(12.0)
-                        .color(TEXT_PRIMARY),
+                        .color(COLOR_CYAN),
                 );
                 match app.cons_pm {
                     ConstructionPM::Wooden => {
@@ -125,82 +121,94 @@ pub fn render_construction_tool(app: &mut Vic3App, ui: &mut Ui) {
                         cols[1].add(Slider::new(&mut app.cons_price_mods.electricity_pct, -75.0..=75.0).text("Electricity %"));
                     }
                 }
-                if cols[1].small_button("Reset Prices to Base (0%)").clicked() {
+                if cols[1]
+                    .small_button(RichText::new("RESET PRICES").font(mono_font(10.0_f32)))
+                    .clicked()
+                {
                     app.cons_price_mods = Default::default();
                 }
             });
         });
 
-        ui.add_space(10.0);
-
-        // Metrics Strip
+        ui.add_space(10.0_f32);
         ui.horizontal_wrapped(|ui| {
-            metric_tile(
+            cyber_metric_tile(
                 ui,
-                "TOTAL CONSTRUCTION",
+                "TOTAL CP",
                 &format!("{:.0} CP", rep.total_cp),
                 &format!("{} sectors", app.cons_sectors),
-                ACCENT_GOLD,
+                ACCENT_YELLOW,
             );
-            metric_tile(
+            cyber_metric_tile(
                 ui,
-                "WEEKLY TOTAL COST",
+                "WEEKLY COST",
                 &fmt_pounds(rep.total_weekly_cost),
                 &format!("Goods {} + Wages {}", fmt_pounds(rep.weekly_goods_cost), fmt_pounds(rep.weekly_wages)),
-                COLOR_BLUE,
+                COLOR_CYAN,
             );
-            metric_tile(
+            cyber_metric_tile(
                 ui,
-                "COST PER CP",
+                "COST / CP",
                 &fmt_pounds(rep.cost_per_cp),
                 "Lower = faster snowball",
-                COLOR_EMERALD,
+                COLOR_GREEN,
             );
-            metric_tile(
+            cyber_metric_tile(
                 ui,
-                "TREASURY-SAFE TARGET",
-                &format!("{} sectors", rep.max_sustainable_sectors),
-                "100% state-funded estimate",
+                "TREASURY TARGET",
+                &format!("{} sec", rep.max_sustainable_sectors),
+                "100% state-funded",
                 COLOR_AMBER,
             );
         });
 
-        ui.add_space(10.0);
+        ui.add_space(10.0_f32);
         let (fg, bg) = verdict_colors(rep.verdict_level);
-        verdict_box(ui, rep.verdict_title, &rep.verdict_body, fg, bg);
+        cyber_verdict_box(ui, rep.verdict_title, &rep.verdict_body, fg, bg);
 
-        ui.add_space(10.0);
+        ui.add_space(10.0_f32);
         ui.columns(2, |cols| {
-            card_frame().show(&mut cols[0], |ui| {
+            cyber_panel(&mut cols[0], BORDER_DIM, Some(COLOR_CYAN), 10.0_f32, |ui| {
                 ui.set_width(ui.available_width());
-                ui.label(RichText::new("Weekly Goods Demand").strong().color(ACCENT_GOLD));
-                ui.add_space(4.0);
+                ui.label(
+                    RichText::new("// WEEKLY GOODS DEMAND")
+                        .font(mono_font(11.0_f32))
+                        .strong()
+                        .color(COLOR_CYAN),
+                );
+                ui.add_space(4.0_f32);
                 for d in &rep.demands {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(d.name).strong().color(TEXT_PRIMARY));
                         ui.label(RichText::new(format!("{:.0} units", d.units)).color(TEXT_SECONDARY));
                         ui.label(
                             RichText::new(format!("({}/wk)", fmt_pounds(d.adjusted_cost)))
-                                .color(COLOR_BLUE),
+                                .font(mono_font(11.0_f32))
+                                .color(ACCENT_YELLOW),
                         );
                     });
                 }
             });
 
-            card_frame().show(&mut cols[1], |ui| {
+            cyber_panel(&mut cols[1], BORDER_DIM, Some(COLOR_GREEN), 10.0_f32, |ui| {
                 ui.set_width(ui.available_width());
-                ui.label(RichText::new("Recommended Supporting Hub Buildings").strong().color(COLOR_EMERALD));
-                ui.add_space(4.0);
+                ui.label(
+                    RichText::new("// SUPPORTING HUB BUILDINGS")
+                        .font(mono_font(11.0_f32))
+                        .strong()
+                        .color(COLOR_GREEN),
+                );
+                ui.add_space(4.0_f32);
                 for b in &rep.support_buildings {
                     ui.horizontal(|ui| {
-                        pill_badge(ui, &format!("Lvl {}", b.levels), COLOR_EMERALD, COLOR_EMERALD_BG);
+                        cyber_tag(ui, &format!("LVL {}", b.levels), COLOR_GREEN, COLOR_GREEN_BG);
                         ui.label(RichText::new(b.name).color(TEXT_PRIMARY));
                     });
                 }
-                ui.add_space(4.0);
+                ui.add_space(4.0_f32);
                 ui.label(
-                    RichText::new("Tip: Under Laissez-Faire, private queue covers ~75% of construction — you can support roughly 3–4× more sectors than raw treasury alone.")
-                        .size(11.0)
+                    RichText::new("1.15.3 Tip: Use Bulk Building Actions to privatize government-built mines/factories instantly under Laissez-Faire.")
+                        .size(11.0_f32)
                         .color(TEXT_MUTED),
                 );
             });
@@ -215,14 +223,14 @@ pub fn render_law_tax_tool(app: &mut Vic3App, ui: &mut Ui) {
     let direction = app.state.direction;
 
     ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
-        card_frame().show(ui, |ui| {
-            section_heading(ui, "Law Reform Advisor");
+        cyber_panel(ui, BORDER_CYAN_DIM, Some(ACCENT_YELLOW), 12.0_f32, |ui| {
+            cyber_heading(ui, "Law Reform Advisor (1.15 Politics)");
             ui.label(
-                RichText::new("Set your current laws to get the top 3 highest-impact next reforms tailored to your nation's rank and direction.")
-                    .size(12.0)
+                RichText::new("Configure current laws to surface the top 3 highest-ROI next reforms (includes 1.15 Factory Councils prerequisite for Council Republic).")
+                    .size(11.5_f32)
                     .color(TEXT_SECONDARY),
             );
-            ui.add_space(8.0);
+            ui.add_space(8.0_f32);
 
             ui.horizontal_wrapped(|ui| {
                 ComboBox::from_id_salt("law_econ")
@@ -274,65 +282,61 @@ pub fn render_law_tax_tool(app: &mut Vic3App, ui: &mut Ui) {
                             ui.selectable_value(&mut app.state.current_laws.citizenship, l, l.label());
                         }
                     });
-                if ui.small_button("Load Country Starting Laws").clicked() {
+                if ui
+                    .small_button(RichText::new("LOAD 1836 DEFAULTS").font(mono_font(10.0_f32)))
+                    .clicked()
+                {
                     app.state.current_laws = app.active_country_profile().starting_laws;
                 }
             });
 
-            ui.add_space(10.0);
+            ui.add_space(10.0_f32);
             let recs = recommend_next_law(&app.state.current_laws, direction, rank);
             if recs.is_empty() {
-                verdict_box(
+                cyber_verdict_box(
                     ui,
                     "ELITE LAW SET ACHIEVED",
-                    "Your current laws are already fully aligned with the modern META for your direction!",
-                    COLOR_EMERALD,
-                    COLOR_EMERALD_BG,
+                    "Current laws match the Patch 1.15.3 META for your active directive.",
+                    COLOR_GREEN,
+                    COLOR_GREEN_BG,
                 );
             } else {
                 for (i, r) in recs.iter().enumerate() {
-                    subtle_box().show(ui, |ui| {
+                    cyber_subtle_box().show(ui, |ui| {
                         ui.set_width(ui.available_width());
                         ui.horizontal_wrapped(|ui| {
-                            pill_badge(ui, &format!("#{}", i + 1), ACCENT_GOLD, ACCENT_GOLD_SOFT);
-                            pill_badge(ui, r.impact, COLOR_EMERALD, COLOR_EMERALD_BG);
+                            cyber_tag(ui, &format!("#{}", i + 1), ACCENT_YELLOW, ACCENT_YELLOW_SOFT);
+                            cyber_tag(ui, r.impact, COLOR_GREEN, COLOR_GREEN_BG);
                             ui.label(
                                 RichText::new(format!("{}: {}", r.category, r.target_law))
                                     .strong()
-                                    .size(13.5)
+                                    .size(13.0_f32)
                                     .color(TEXT_PRIMARY),
                             );
                         });
-                        ui.label(RichText::new(r.rationale).size(12.0).color(TEXT_SECONDARY));
+                        ui.label(RichText::new(r.rationale).size(11.5_f32).color(TEXT_SECONDARY));
                         ui.label(
                             RichText::new(format!(
                                 "Supporters: {}  |  Opposers: {}",
                                 r.supporters, r.opposers
                             ))
-                            .size(11.0)
+                            .font(mono_font(10.5_f32))
                             .color(TEXT_MUTED),
                         );
                     });
-                    ui.add_space(5.0);
+                    ui.add_space(5.0_f32);
                 }
             }
         });
 
-        ui.add_space(10.0);
+        ui.add_space(10.0_f32);
 
-        // Tax Comparison Simulator
-        card_frame().show(ui, |ui| {
-            section_heading(ui, "Taxation Law Yield Comparator");
-            ui.label(
-                RichText::new("Adjust your approximate workforce composition to compare relative efficiency across all 5 taxation laws.")
-                    .size(12.0)
-                    .color(TEXT_SECONDARY),
-            );
-            ui.add_space(6.0);
-
+        cyber_panel(ui, BORDER_DIM, Some(COLOR_CYAN), 12.0_f32, |ui| {
+            cyber_heading(ui, "Taxation Yield Comparator");
+            ui.add_space(6.0_f32);
             ui.add(Slider::new(&mut app.tax_peasant_pct, 0.0..=95.0).text("Subsistence Peasants %"));
-            ui.add(Slider::new(&mut app.tax_worker_pct, 0.0..=95.0).text("Laborers / Machinists / Clerks %"));
-            ui.add(Slider::new(&mut app.tax_upper_pct, 0.0..=80.0).text("Capitalists / Aristocrats (Dividends) %"));
+            ui.add(Slider::new(&mut app.tax_worker_pct, 0.0..=95.0).text("Workers / Machinists / Clerks %"));
+            ui.add(Slider::new(&mut app.tax_upper_pct, 0.0..=80.0).text("Capitalists / Aristocrats %"));
 
             let report = calc_tax_comparison(
                 app.tax_peasant_pct,
@@ -340,15 +344,15 @@ pub fn render_law_tax_tool(app: &mut Vic3App, ui: &mut Ui) {
                 app.tax_upper_pct,
                 app.state.current_laws.taxation,
             );
-            ui.add_space(8.0);
-            verdict_box(
+            ui.add_space(8.0_f32);
+            cyber_verdict_box(
                 ui,
-                &format!("OPTIMAL TAX LAW: {}", report.best_law.label().to_uppercase()),
+                &format!("OPTIMAL: {}", report.best_law.label().to_uppercase()),
                 &report.recommendation,
-                COLOR_EMERALD,
-                COLOR_EMERALD_BG,
+                COLOR_GREEN,
+                COLOR_GREEN_BG,
             );
-            ui.add_space(8.0);
+            ui.add_space(8.0_f32);
 
             let max_score = report
                 .entries
@@ -359,31 +363,35 @@ pub fn render_law_tax_tool(app: &mut Vic3App, ui: &mut Ui) {
                 let frac = (e.index_score / max_score) as f32;
                 let is_best = e.law == report.best_law;
                 let is_cur = e.law == app.state.current_laws.taxation;
-                ui.horizontal(|ui| {
-                    ui.set_min_width(140.0);
-                    let mut name = e.law.label().to_string();
-                    if is_cur {
-                        name.push_str(" (Current)");
-                    }
-                    ui.label(
-                        RichText::new(name)
-                            .strong()
-                            .color(if is_best { ACCENT_GOLD } else { TEXT_PRIMARY }),
-                    );
-                });
-                ui.add(
-                    ProgressBar::new(frac)
-                        .desired_width(ui.available_width() - 20.0)
-                        .text(format!("Index {:.0} — {}", e.index_score, e.note))
-                        .fill(if is_best { ACCENT_GOLD } else { COLOR_BLUE }),
+                let mut name = e.law.label().to_uppercase();
+                if is_cur {
+                    name.push_str(" [CURRENT]");
+                }
+                ui.label(
+                    RichText::new(format!("{} — {}", name, e.note))
+                        .font(mono_font(10.5_f32))
+                        .color(if is_best { ACCENT_YELLOW } else { TEXT_PRIMARY }),
                 );
-                ui.add_space(3.0);
+                cyber_progress_bar(
+                    ui,
+                    frac,
+                    &format!("INDEX {:.0}", e.index_score),
+                    (ui.available_width() - 8.0_f32).max(160.0_f32),
+                    18.0_f32,
+                    if is_best { ACCENT_YELLOW } else { COLOR_CYAN },
+                );
+                ui.add_space(4.0_f32);
             }
 
-            ui.add_space(8.0);
-            ui.label(RichText::new("Best Consumption Tax Targets (Authority):").strong().color(ACCENT_GOLD));
+            ui.add_space(6.0_f32);
+            ui.label(
+                RichText::new("// BEST AUTHORITY CONSUMPTION TAXES")
+                    .font(mono_font(10.5_f32))
+                    .strong()
+                    .color(COLOR_CYAN),
+            );
             for tgt in report.consumption_targets {
-                ui.label(RichText::new(format!("• {}", tgt)).size(11.5).color(TEXT_SECONDARY));
+                ui.label(RichText::new(format!("> {}", tgt)).size(11.0_f32).color(TEXT_SECONDARY));
             }
         });
     });
@@ -398,17 +406,17 @@ pub fn render_military_tool(app: &mut Vic3App, ui: &mut Ui) {
         app.army_tier,
         app.army_mob,
     );
-    let navy = calc_navy_plan(app.navy_flotillas);
+    let navy = calc_navy_plan(app.navy_ships, app.navy_doctrine);
 
     ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
-        card_frame().show(ui, |ui| {
-            section_heading(ui, "Army Composition Builder (1.9+ 50/50 META)");
-            ui.add_space(6.0);
+        cyber_panel(ui, BORDER_CYAN_DIM, Some(COLOR_CRIMSON), 12.0_f32, |ui| {
+            cyber_heading(ui, "Army Composition Builder (50/50 META)");
+            ui.add_space(6.0_f32);
 
             ui.columns(2, |cols| {
-                cols[0].add(Slider::new(&mut app.army_battalions, 10..=300).text("Total Battalions"));
+                cols[0].add(Slider::new(&mut app.army_battalions, 10..=300).text("Battalions"));
                 cols[0].horizontal(|ui| {
-                    ui.label("Doctrine:");
+                    ui.label(RichText::new("Doctrine:").font(mono_font(11.0_f32)).color(COLOR_CYAN));
                     ComboBox::from_id_salt("army_doc")
                         .selected_text(app.army_doctrine.label())
                         .show_ui(ui, |ui| {
@@ -418,7 +426,7 @@ pub fn render_military_tool(app: &mut Vic3App, ui: &mut Ui) {
                         });
                 });
                 cols[0].horizontal(|ui| {
-                    ui.label("Tech Tier:");
+                    ui.label(RichText::new("Tier:").font(mono_font(11.0_f32)).color(COLOR_CYAN));
                     ComboBox::from_id_salt("army_tier")
                         .selected_text(app.army_tier.label())
                         .show_ui(ui, |ui| {
@@ -428,87 +436,104 @@ pub fn render_military_tool(app: &mut Vic3App, ui: &mut Ui) {
                         });
                 });
 
-                cols[1].label(RichText::new("Mobilization Options (Toggle for GP Wars)").strong().color(TEXT_PRIMARY));
+                cols[1].label(
+                    RichText::new("// MOBILIZATION OPTIONS (GP WARS)")
+                        .font(mono_font(10.5_f32))
+                        .strong()
+                        .color(COLOR_CYAN),
+                );
                 cols[1].checkbox(&mut app.army_mob.chocolate, "Chocolate (+Morale/Stats)");
                 cols[1].checkbox(&mut app.army_mob.liquor, "Liquor (+Offense/Defense)");
                 cols[1].checkbox(&mut app.army_mob.first_aid, "First Aid / Opium (Slashes deaths!)");
-                cols[1].checkbox(&mut app.army_mob.radios, "Radios / Recon (Huge late-game boost)");
+                cols[1].checkbox(&mut app.army_mob.radios, "Radios / Recon (Late-game spike)");
                 cols[1].checkbox(&mut app.army_mob.forced_march, "Forced March / Extra Supplies");
             });
         });
 
-        ui.add_space(10.0);
+        ui.add_space(10.0_f32);
         ui.horizontal_wrapped(|ui| {
-            metric_tile(ui, "INFANTRY", &format!("{}", army.infantry), "Frontline & Org anchor", COLOR_BLUE);
-            metric_tile(ui, "ARTILLERY", &format!("{}", army.artillery), "Primary kill-rate DPS", COLOR_CRIMSON);
-            metric_tile(ui, "CAVALRY", &format!("{}", army.cavalry), "Rapid occupation", COLOR_AMBER);
-            metric_tile(
+            cyber_metric_tile(ui, "INFANTRY", &format!("{}", army.infantry), "Frontline & Org anchor", COLOR_CYAN);
+            cyber_metric_tile(ui, "ARTILLERY", &format!("{}", army.artillery), "Primary kill-rate DPS", COLOR_CRIMSON);
+            cyber_metric_tile(ui, "CAVALRY", &format!("{}", army.cavalry), "Rapid occupation", COLOR_AMBER);
+            cyber_metric_tile(
                 ui,
                 "EST. STATS",
-                &format!("{:.1} / {:.1}", army.avg_offense, army.avg_defense),
-                "Avg Offense / Defense",
-                ACCENT_GOLD,
+                &format!("{:.1}/{:.1}", army.avg_offense, army.avg_defense),
+                "Offense / Defense",
+                ACCENT_YELLOW,
             );
-            metric_tile(
+            cyber_metric_tile(
                 ui,
-                "GENERALS SPLIT",
-                &format!("{} Atk / {} Def", army.attack_generals, army.defense_generals),
-                "Assign by trait!",
-                COLOR_EMERALD,
+                "GENERALS",
+                &format!("{}A / {}D", army.attack_generals, army.defense_generals),
+                "Split by trait!",
+                COLOR_GREEN,
             );
         });
 
-        ui.add_space(10.0);
-        verdict_box(ui, "DOCTRINE ASSESSMENT", army.kill_rate_note, ACCENT_GOLD, ACCENT_GOLD_SOFT);
+        ui.add_space(10.0_f32);
+        cyber_verdict_box(ui, "DOCTRINE ASSESSMENT", army.kill_rate_note, ACCENT_YELLOW, ACCENT_YELLOW_SOFT);
 
-        ui.add_space(10.0);
+        ui.add_space(10.0_f32);
         ui.columns(2, |cols| {
-            card_frame().show(&mut cols[0], |ui| {
+            cyber_panel(&mut cols[0], BORDER_DIM, Some(ACCENT_YELLOW), 10.0_f32, |ui| {
                 ui.set_width(ui.available_width());
-                ui.label(RichText::new("Estimated Wartime Supply Demand").strong().color(ACCENT_GOLD));
-                ui.add_space(4.0);
+                ui.label(
+                    RichText::new("// WARTIME SUPPLY DEMAND")
+                        .font(mono_font(11.0_f32))
+                        .strong()
+                        .color(ACCENT_YELLOW),
+                );
+                ui.add_space(4.0_f32);
                 for (good, units) in &army.goods_demand {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(*good).strong().color(TEXT_PRIMARY));
-                        ui.label(RichText::new(format!("~{:.0} units/wk", units)).color(TEXT_SECONDARY));
+                        ui.label(
+                            RichText::new(format!("~{:.0}/wk", units))
+                                .font(mono_font(11.0_f32))
+                                .color(COLOR_CYAN),
+                        );
                     });
                 }
-                ui.add_space(4.0);
+                ui.add_space(6.0_f32);
                 ui.label(
-                    RichText::new("Warning: Verify domestic or World Market supply before clicking Mobilize — shortages crush combat stats up to -75%!")
-                        .size(11.0)
+                    RichText::new("1.15 War Support Note: reaching 0% no longer auto-capitulates! Hold war goals to enforce MID-WAR and watch for infamy-free Mirror retake goals.")
+                        .size(11.0_f32)
                         .color(COLOR_CRIMSON),
                 );
             });
 
-            card_frame().show(&mut cols[1], |ui| {
+            cyber_panel(&mut cols[1], BORDER_CYAN_DIM, Some(COLOR_CYAN), 10.0_f32, |ui| {
                 ui.set_width(ui.available_width());
-                section_heading(ui, "Navy & Naval Invasion Planner");
-                ui.add_space(4.0);
-                ui.add(Slider::new(&mut app.navy_flotillas, 5..=200).text("Total Flotillas"));
-                ui.add_space(6.0);
-                ui.horizontal_wrapped(|ui| {
-                    pill_badge(
-                        ui,
-                        &format!("Light: {}", navy.light_ships),
-                        COLOR_BLUE,
-                        COLOR_BLUE_BG,
-                    );
-                    pill_badge(
-                        ui,
-                        &format!("Capital: {}", navy.capital_ships),
-                        ACCENT_GOLD,
-                        ACCENT_GOLD_SOFT,
-                    );
-                    pill_badge(
-                        ui,
-                        &format!("Max Safe Landing: {} bn", navy.max_invasion_battalions),
-                        COLOR_EMERALD,
-                        COLOR_EMERALD_BG,
-                    );
+                cyber_heading(ui, "Navy Builder (1.13–1.15 4-Class)");
+                ui.add_space(4.0_f32);
+                ui.add(Slider::new(&mut app.navy_ships, 8..=240).text("Total Physical Ships"));
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Doctrine:").font(mono_font(11.0_f32)).color(COLOR_CYAN));
+                    ComboBox::from_id_salt("navy_doc")
+                        .selected_text(app.navy_doctrine.label())
+                        .show_ui(ui, |ui| {
+                            for d in NavyDoctrine::ALL {
+                                ui.selectable_value(&mut app.navy_doctrine, d, d.label());
+                            }
+                        });
                 });
-                ui.add_space(6.0);
-                ui.label(RichText::new(navy.recommendation).size(12.0).color(TEXT_SECONDARY));
+                ui.add_space(6.0_f32);
+                ui.horizontal_wrapped(|ui| {
+                    cyber_tag(ui, &format!("CAPITAL: {}", navy.capital_ships), ACCENT_YELLOW, ACCENT_YELLOW_SOFT);
+                    cyber_tag(ui, &format!("CRUISER: {}", navy.cruisers), COLOR_CYAN, COLOR_CYAN_BG);
+                    cyber_tag(ui, &format!("TORPEDO: {}", navy.torpedo_escorts), COLOR_CRIMSON, COLOR_CRIMSON_BG);
+                    cyber_tag(ui, &format!("SUPPLY: {}", navy.supply_ships), COLOR_GREEN, COLOR_GREEN_BG);
+                });
+                ui.add_space(4.0_f32);
+                cyber_tag(
+                    ui,
+                    &format!("SAFE LANDING CAP: {} BN", navy.max_invasion_battalions),
+                    COLOR_GREEN,
+                    COLOR_GREEN_BG,
+                );
+                ui.add_space(6.0_f32);
+                ui.label(RichText::new(navy.recommendation).size(11.5_f32).color(TEXT_SECONDARY));
             });
         });
     });
@@ -525,9 +550,9 @@ pub fn render_diplo_tool(app: &mut Vic3App, ui: &mut Ui) {
     );
 
     ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
-        card_frame().show(ui, |ui| {
-            section_heading(ui, "Infamy Threshold & Decay Calculator");
-            ui.add_space(6.0);
+        cyber_panel(ui, BORDER_CYAN_DIM, Some(ACCENT_YELLOW), 12.0_f32, |ui| {
+            cyber_heading(ui, "Infamy Threshold & Decay Calculator");
+            ui.add_space(6.0_f32);
             ui.add(Slider::new(&mut app.diplo_infamy, 0.0..=150.0).text("Current Infamy"));
             ui.add(Slider::new(&mut app.diplo_planned_add, 0.0..=80.0).text("Planned War Goal Infamy"));
             ui.add(
@@ -536,34 +561,34 @@ pub fn render_diplo_tool(app: &mut Vic3App, ui: &mut Ui) {
             );
         });
 
-        ui.add_space(10.0);
+        ui.add_space(10.0_f32);
         ui.horizontal_wrapped(|ui| {
-            metric_tile(
+            cyber_metric_tile(
                 ui,
-                "PROJECTED INFAMY",
+                "PROJECTED",
                 &format!("{:.1}", rep.projected_infamy),
                 rep.tier_label,
                 match rep.level {
-                    VerdictLevel::Good => COLOR_EMERALD,
+                    VerdictLevel::Good => COLOR_GREEN,
                     VerdictLevel::Warning => COLOR_AMBER,
                     VerdictLevel::Danger => COLOR_CRIMSON,
                 },
             );
-            metric_tile(
+            cyber_metric_tile(
                 ui,
                 "DECAY RATE",
                 &format!("{:.2}/yr", rep.annual_decay),
-                "Base 5.0 + Influence bonus",
-                COLOR_BLUE,
+                "Base 5.0 + Influence",
+                COLOR_CYAN,
             );
-            metric_tile(
+            cyber_metric_tile(
                 ui,
-                "TIME TO < 25",
+                "TIME TO <25",
                 &format!("{:.1} yrs", rep.years_below_25),
-                "Reputable diplomacy window",
-                ACCENT_GOLD,
+                "Reputable window",
+                ACCENT_YELLOW,
             );
-            metric_tile(
+            cyber_metric_tile(
                 ui,
                 "TIME TO 0",
                 &format!("{:.1} yrs", rep.years_to_zero),
@@ -572,27 +597,33 @@ pub fn render_diplo_tool(app: &mut Vic3App, ui: &mut Ui) {
             );
         });
 
-        ui.add_space(10.0);
+        ui.add_space(10.0_f32);
         let (fg, bg) = verdict_colors(rep.level);
-        verdict_box(ui, rep.warning_title, &rep.warning_body, fg, bg);
+        cyber_verdict_box(ui, rep.warning_title, &rep.warning_body, fg, bg);
 
-        ui.add_space(10.0);
-        card_frame().show(ui, |ui| {
-            section_heading(ui, "Recommended Power Bloc & Principles");
+        ui.add_space(10.0_f32);
+        cyber_panel(ui, BORDER_DIM, Some(COLOR_CYAN), 10.0_f32, |ui| {
+            cyber_heading(ui, "Power Bloc, Treaties & 1.15 War Support");
             ui.label(
-                RichText::new(format!("Preferred Type: {}", dir_prof.preferred_bloc))
+                RichText::new(format!("Preferred Bloc: {}", dir_prof.preferred_bloc))
                     .strong()
                     .color(TEXT_PRIMARY),
             );
-            ui.add_space(4.0);
+            ui.add_space(4.0_f32);
             for p in dir_prof.bloc_principles {
-                ui.label(RichText::new(format!("• {}", p)).size(12.0).color(TEXT_SECONDARY));
+                ui.label(RichText::new(format!("> {}", p)).size(11.5_f32).color(TEXT_SECONDARY));
             }
-            ui.add_space(8.0);
-            ui.label(RichText::new("Zero-Infamy Expansion Tricks:").strong().color(ACCENT_GOLD));
-            ui.label(RichText::new("• Liberate Country (0 Infamy) → shatter Austria/Russia/Ottomans/Qing, then protectorate pieces.").size(12.0).color(TEXT_SECONDARY));
-            ui.label(RichText::new("• War Reps (0 Infamy) → milk rich GPs for 5 years to supercharge early construction.").size(12.0).color(TEXT_SECONDARY));
-            ui.label(RichText::new("• Transfer Subject > Direct Conquest for huge colonies (e.g., Dutch East Indies, Cuba).").size(12.0).color(TEXT_SECONDARY));
+            ui.add_space(8.0_f32);
+            ui.label(
+                RichText::new("// 1.15.3 DIPLOMATIC & WAR EXPLOITS")
+                    .font(mono_font(10.5_f32))
+                    .strong()
+                    .color(ACCENT_YELLOW),
+            );
+            ui.label(RichText::new("> Liberate Country (0 Infamy) → shatter GPs before vassalizing.").size(11.5_f32).color(TEXT_SECONDARY));
+            ui.label(RichText::new("> War Reps (0 Infamy) → milk rich targets for 5 yrs.").size(11.5_f32).color(TEXT_SECONDARY));
+            ui.label(RichText::new("> NEW in 1.15.3: Become Protectorate & Become Tributary treaty articles!").size(11.5_f32).color(COLOR_CYAN));
+            ui.label(RichText::new("> NEW in 1.15: War Support is dynamic 0–100%; Mid-War Enforcement transfers held goals without ending the war (Mirror retakes are 0 Infamy!).").size(11.5_f32).color(COLOR_CRIMSON));
         });
     });
 }
@@ -603,78 +634,102 @@ pub fn render_state_planner(app: &mut Vic3App, ui: &mut Ui) {
     let rep = evaluate_state_hub(app.state_traits);
 
     ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
-        card_frame().show(ui, |ui| {
-            section_heading(ui, "State & MAPI Hub Evaluator");
+        cyber_panel(ui, BORDER_CYAN_DIM, Some(COLOR_GREEN), 12.0_f32, |ui| {
+            cyber_heading(ui, "State & MAPI Hub Scanner (1.15 Copper)");
             ui.label(
-                RichText::new("Check the traits of any state in your empire to score its optimal role and get the ideal vertical building stack.")
-                    .size(12.0)
+                RichText::new("Scan any state's deposits and traits to compute its optimal industrial role and vertical stack.")
+                    .size(11.5_f32)
                     .color(TEXT_SECONDARY),
             );
-            ui.add_space(8.0);
+            ui.add_space(8.0_f32);
 
             ui.columns(3, |cols| {
-                cols[0].label(RichText::new("Core Industrial").strong().color(ACCENT_GOLD));
+                cols[0].label(
+                    RichText::new("// CORE INDUSTRIAL")
+                        .font(mono_font(10.5_f32))
+                        .strong()
+                        .color(ACCENT_YELLOW),
+                );
                 cols[0].checkbox(&mut app.state_traits.has_iron, "Iron Mines");
                 cols[0].checkbox(&mut app.state_traits.has_coal, "Coal Mines");
+                cols[0].checkbox(&mut app.state_traits.has_copper, "Copper Mines (1.15 Electrics!)");
                 cols[0].checkbox(&mut app.state_traits.has_wood, "Logging Camps (Wood)");
                 cols[0].checkbox(&mut app.state_traits.has_gold, "Gold Fields / Mines");
 
-                cols[1].label(RichText::new("Advanced & Late Game").strong().color(COLOR_BLUE));
+                cols[1].label(
+                    RichText::new("// ADVANCED & LATE GAME")
+                        .font(mono_font(10.5_f32))
+                        .strong()
+                        .color(COLOR_CYAN),
+                );
                 cols[1].checkbox(&mut app.state_traits.has_sulfur, "Sulfur Mines");
                 cols[1].checkbox(&mut app.state_traits.has_lead, "Lead Mines (Glass)");
                 cols[1].checkbox(&mut app.state_traits.has_oil, "Oil Reserves");
                 cols[1].checkbox(&mut app.state_traits.has_rubber, "Rubber Plantations");
 
-                cols[2].label(RichText::new("MAPI & Modifiers").strong().color(COLOR_EMERALD));
+                cols[2].label(
+                    RichText::new("// MAPI & MODIFIERS")
+                        .font(mono_font(10.5_f32))
+                        .strong()
+                        .color(COLOR_GREEN),
+                );
                 cols[2].checkbox(&mut app.state_traits.has_river_mapi, "River (+5% MAPI)");
-                cols[2].checkbox(&mut app.state_traits.has_harbor, "Natural Harbor / Coast");
+                cols[2].checkbox(&mut app.state_traits.has_harbor, "Natural Harbor / Coaling Port");
                 cols[2].checkbox(&mut app.state_traits.has_large_pop, "High Population Pool");
-                if cols[2].small_button("Reset State Traits").clicked() {
+                if cols[2]
+                    .small_button(RichText::new("RESET SCAN").font(mono_font(10.0_f32)))
+                    .clicked()
+                {
                     app.state_traits = Default::default();
                 }
             });
         });
 
-        ui.add_space(10.0);
+        ui.add_space(10.0_f32);
         ui.horizontal_wrapped(|ui| {
-            metric_tile(
+            cyber_metric_tile(
                 ui,
                 "CONSTRUCTION HUB",
                 &format!("{}/100", rep.construction_score),
                 "MAPI loop score",
-                ACCENT_GOLD,
+                ACCENT_YELLOW,
             );
-            metric_tile(
+            cyber_metric_tile(
                 ui,
                 "HEAVY INDUSTRY",
                 &format!("{}/100", rep.heavy_industry_score),
-                "Steel / Chem / Mil",
+                "Steel / Copper / Chem",
                 COLOR_CRIMSON,
             );
-            metric_tile(
+            cyber_metric_tile(
                 ui,
-                "CONSUMER & TRADE",
+                "CONSUMER / TRADE",
                 &format!("{}/100", rep.consumer_trade_score),
                 "Factories / Trade / Unis",
-                COLOR_BLUE,
+                COLOR_CYAN,
             );
         });
 
-        ui.add_space(10.0);
-        verdict_box(
+        ui.add_space(10.0_f32);
+        cyber_verdict_box(
             ui,
-            &format!("BEST ROLE: {}", rep.best_role.to_uppercase()),
+            &format!("OPTIMAL ROLE: {}", rep.best_role.to_uppercase()),
             "Stack buildings vertically inside this state to minimize MAPI losses and maximize Economy of Scale throughput bonuses (+1% per level up to +50%).",
-            COLOR_EMERALD,
-            COLOR_EMERALD_BG,
+            COLOR_GREEN,
+            COLOR_GREEN_BG,
         );
 
-        ui.add_space(10.0);
-        card_frame().show(ui, |ui| {
-            ui.label(RichText::new("Recommended Building Stack").strong().color(ACCENT_GOLD));
-            ui.add_space(4.0);
+        ui.add_space(10.0_f32);
+        cyber_panel(ui, BORDER_DIM, Some(ACCENT_YELLOW), 10.0_f32, |ui| {
+            ui.label(
+                RichText::new("// RECOMMENDED BUILDING STACK")
+                    .font(mono_font(11.0_f32))
+                    .strong()
+                    .color(ACCENT_YELLOW),
+            );
+            ui.add_space(4.0_f32);
             for line in &rep.build_stack {
-                ui.label(RichText::new(format!("▸ {}", line)).size(12.5).color(TEXT_PRIMARY));
+                ui.label(RichText::new(format!("▸ {}", line)).size(12.0_f32).color(TEXT_PRIMARY));
             }
         });
     });

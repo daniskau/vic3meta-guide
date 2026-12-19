@@ -5,19 +5,20 @@ mod tools;
 
 use eframe::Storage;
 use egui::{
-    Align, Color32, CornerRadius, Frame, Layout, Margin, RichText, Stroke, TextEdit, Vec2,
+    pos2, Align, Color32, CornerRadius, Frame, Layout, Margin, RichText, Stroke, TextEdit, Vec2,
     ViewportCommand,
 };
 
 use crate::data::{country_by_id, CountriesFilterGroup};
 use crate::engine::{
     generate_roadmap, ArmyDoctrine, ArmyTechTier, ConstructionPM, ConstructionPriceMods,
-    MobilizationOptions, StateTraits,
+    MobilizationOptions, NavyDoctrine, StateTraits,
 };
 use crate::models::{CampaignState, CountryProfile, GameEra, MetaCategory, RoadmapPhase};
 use crate::theme::{
-    ACCENT_GOLD, ACCENT_GOLD_SOFT, BG_CANVAS, BG_ELEVATED, BG_SIDEBAR, BORDER_BRASS,
-    BORDER_SUBTLE, COLOR_BLUE, COLOR_BLUE_BG, COLOR_EMERALD, COLOR_EMERALD_BG, TEXT_MUTED,
+    cyber_stripe_divider, cyber_tag, mono_font, paint_cyber_backdrop, ACCENT_YELLOW,
+    ACCENT_YELLOW_SOFT, BG_ELEVATED, BG_SIDEBAR, BORDER_CYAN_DIM, BORDER_DIM, COLOR_CRIMSON,
+    COLOR_CRIMSON_BG, COLOR_CYAN, COLOR_CYAN_BG, COLOR_GREEN, COLOR_GREEN_BG, TEXT_MUTED,
     TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
@@ -42,13 +43,13 @@ pub enum DashboardTab {
 
 impl DashboardTab {
     const ALL: [(DashboardTab, &'static str); 7] = [
-        (DashboardTab::Roadmap, "Campaign Roadmap"),
-        (DashboardTab::Compendium, "META Compendium"),
-        (DashboardTab::ConstructionTool, "Construction Calc"),
-        (DashboardTab::LawTaxTool, "Law & Tax Advisor"),
-        (DashboardTab::MilitaryTool, "Army & Navy Builder"),
-        (DashboardTab::DiploTool, "Infamy & Power Bloc"),
-        (DashboardTab::StatePlanner, "State MAPI Evaluator"),
+        (DashboardTab::Roadmap, "CAMPAIGN ROADMAP"),
+        (DashboardTab::Compendium, "META ARCHIVE"),
+        (DashboardTab::ConstructionTool, "CONSTRUCTION CALC"),
+        (DashboardTab::LawTaxTool, "LAW & TAX ADVISOR"),
+        (DashboardTab::MilitaryTool, "ARMY & NAVY HUD"),
+        (DashboardTab::DiploTool, "INFAMY & BLOCS"),
+        (DashboardTab::StatePlanner, "STATE MAPI SCAN"),
     ];
 }
 
@@ -88,7 +89,8 @@ pub struct Vic3App {
     pub army_doctrine: ArmyDoctrine,
     pub army_tier: ArmyTechTier,
     pub army_mob: MobilizationOptions,
-    pub navy_flotillas: u32,
+    pub navy_ships: u32,
+    pub navy_doctrine: NavyDoctrine,
 
     // Diplomacy tool state
     pub diplo_infamy: f64,
@@ -143,13 +145,15 @@ impl Vic3App {
             army_doctrine: ArmyDoctrine::Standard5050,
             army_tier: ArmyTechTier::Skirmish,
             army_mob: MobilizationOptions::default(),
-            navy_flotillas: 60,
+            navy_ships: 60,
+            navy_doctrine: NavyDoctrine::BalancedScreen,
             diplo_infamy: 12.0,
             diplo_planned_add: 18.0,
             diplo_influence_bonus: 15.0,
             state_traits: StateTraits {
                 has_iron: true,
                 has_coal: true,
+                has_copper: true,
                 has_wood: true,
                 has_river_mapi: true,
                 has_large_pop: true,
@@ -183,7 +187,6 @@ impl Vic3App {
     }
 
     pub fn enter_dashboard(&mut self) {
-        // Track recent campaigns (unique pair at front)
         let key = (self.state.active_country_id.clone(), self.state.direction);
         self.state.recent_campaigns.retain(|r| r != &key);
         self.state.recent_campaigns.insert(0, key);
@@ -197,13 +200,13 @@ impl Vic3App {
         let country = self.active_country_profile();
         let steps = generate_roadmap(country, self.state.direction);
         if steps.is_empty() {
-            return 0.0;
+            return 0.0_f32;
         }
         let done = steps
             .iter()
             .filter(|s| self.state.completed_steps.contains(&s.id))
             .count();
-        (done as f32 / steps.len() as f32) * 100.0
+        (done as f32 / steps.len() as f32) * 100.0_f32
     }
 }
 
@@ -223,69 +226,96 @@ impl eframe::App for Vic3App {
 }
 
 fn render_dashboard(app: &mut Vic3App, ctx: &egui::Context) {
-    // TOP BAR
+    // TOP TELEMETRY BAR
     egui::TopBottomPanel::top("top_bar")
         .frame(
             Frame::new()
                 .fill(BG_SIDEBAR)
-                .stroke(Stroke::new(1.0, BORDER_BRASS))
-                .inner_margin(Margin::symmetric(14, 8)),
+                .inner_margin(Margin::symmetric(14, 7)),
         )
         .show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.label(
-                    RichText::new("VIC3 META")
+                    RichText::new("VIC3 // NETRUNNER")
+                        .font(mono_font(14.0_f32))
                         .strong()
-                        .size(15.0)
-                        .color(ACCENT_GOLD),
+                        .color(ACCENT_YELLOW),
                 );
+                cyber_tag(ui, "1.15.3", COLOR_CYAN, COLOR_CYAN_BG);
                 ui.separator();
 
-                let cname = app.active_country_display_name();
-                crate::theme::pill_badge(ui, &cname, ACCENT_GOLD, ACCENT_GOLD_SOFT);
-                crate::theme::pill_badge(
+                let cname = app.active_country_display_name().to_uppercase();
+                cyber_tag(ui, &cname, ACCENT_YELLOW, ACCENT_YELLOW_SOFT);
+                cyber_tag(
                     ui,
-                    app.state.direction.short_label(),
-                    COLOR_EMERALD,
-                    COLOR_EMERALD_BG,
+                    &app.state.direction.short_label().to_uppercase(),
+                    COLOR_GREEN,
+                    COLOR_GREEN_BG,
                 );
 
-                ui.add_space(6.0);
-                ui.label(RichText::new("Era:").size(11.5).color(TEXT_MUTED));
+                ui.add_space(6.0_f32);
+                ui.label(
+                    RichText::new("ERA:")
+                        .font(mono_font(10.5_f32))
+                        .color(TEXT_MUTED),
+                );
                 for era in GameEra::ALL {
                     let sel = app.state.era == era;
-                    if ui.selectable_label(sel, era.short_label()).clicked() {
+                    if ui
+                        .selectable_label(
+                            sel,
+                            RichText::new(era.short_label())
+                                .font(mono_font(11.0_f32))
+                                .color(if sel { ACCENT_YELLOW } else { TEXT_SECONDARY }),
+                        )
+                        .clicked()
+                    {
                         app.state.era = era;
                     }
                 }
 
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if ui.button("Change Country / Direction").clicked() {
+                    if ui
+                        .button(
+                            RichText::new("SWITCH TARGET")
+                                .font(mono_font(11.0_f32))
+                                .color(ACCENT_YELLOW),
+                        )
+                        .clicked()
+                    {
                         app.screen = Screen::Launcher;
                     }
 
                     let pin_label = if app.state.always_on_top {
-                        "Pinned Top"
+                        "PIN: ACTIVE"
                     } else {
-                        "Pin On Top"
+                        "PIN ON TOP"
                     };
                     let pin_btn = egui::Button::new(
                         RichText::new(pin_label)
-                            .size(11.5)
+                            .font(mono_font(10.5_f32))
                             .color(if app.state.always_on_top {
-                                COLOR_BLUE
+                                COLOR_CYAN
                             } else {
                                 TEXT_SECONDARY
                             }),
                     )
                     .fill(if app.state.always_on_top {
-                        COLOR_BLUE_BG
+                        COLOR_CYAN_BG
                     } else {
                         BG_ELEVATED
-                    });
+                    })
+                    .stroke(Stroke::new(
+                        1.0_f32,
+                        if app.state.always_on_top {
+                            COLOR_CYAN
+                        } else {
+                            BORDER_DIM
+                        },
+                    ));
                     if ui
                         .add(pin_btn)
-                        .on_hover_text("Keep companion above Victoria 3 (Borderless Fullscreen)")
+                        .on_hover_text("Keep HUD floating over Victoria 3 (Borderless Fullscreen)")
                         .clicked()
                     {
                         app.state.always_on_top = !app.state.always_on_top;
@@ -297,145 +327,182 @@ fn render_dashboard(app: &mut Vic3App, ctx: &egui::Context) {
                         ctx.send_viewport_cmd(ViewportCommand::WindowLevel(level));
                     }
 
-                    if ui.selectable_label(app.show_notes, "Notes").clicked() {
+                    if ui
+                        .selectable_label(
+                            app.show_notes,
+                            RichText::new("SCRATCHPAD").font(mono_font(10.5_f32)),
+                        )
+                        .clicked()
+                    {
                         app.show_notes = !app.show_notes;
                     }
                 });
             });
+            ui.add_space(4.0_f32);
+            cyber_stripe_divider(ui, 2.5_f32);
         });
 
-    // LEFT NAVIGATION SIDEBAR
+    // LEFT NAVIGATION RAIL
     let progress_pct = app.roadmap_progress_pct();
     egui::SidePanel::left("nav_sidebar")
         .resizable(false)
-        .exact_width(210.0)
+        .exact_width(222.0_f32)
         .frame(
             Frame::new()
                 .fill(BG_SIDEBAR)
-                .stroke(Stroke::new(1.0, BORDER_SUBTLE))
+                .stroke(Stroke::new(1.0_f32, BORDER_CYAN_DIM))
                 .inner_margin(Margin::same(10)),
         )
         .show(ctx, |ui| {
             ui.label(
-                RichText::new("NAVIGATION")
-                    .size(10.5)
+                RichText::new("// MODULES")
+                    .font(mono_font(10.5_f32))
                     .strong()
-                    .color(TEXT_MUTED),
+                    .color(COLOR_CYAN),
             );
-            ui.add_space(4.0);
+            ui.add_space(4.0_f32);
 
             for (tab, label) in DashboardTab::ALL {
                 let selected = app.active_tab == tab;
                 let display = if tab == DashboardTab::Roadmap {
-                    format!("{} ({:.0}%)", label, progress_pct)
+                    format!("// {} [{:.0}%]", label, progress_pct)
                 } else {
-                    label.to_string()
+                    format!("// {}", label)
                 };
 
                 let btn = egui::Button::new(
                     RichText::new(display)
-                        .size(12.5)
+                        .font(mono_font(11.0_f32))
                         .strong()
                         .color(if selected {
-                            ACCENT_GOLD
+                            ACCENT_YELLOW
                         } else {
                             TEXT_PRIMARY
                         }),
                 )
                 .fill(if selected {
-                    ACCENT_GOLD_SOFT
+                    ACCENT_YELLOW_SOFT
                 } else {
                     Color32::TRANSPARENT
                 })
                 .stroke(Stroke::new(
-                    1.0,
+                    1.0_f32,
                     if selected {
-                        ACCENT_GOLD
+                        ACCENT_YELLOW
                     } else {
-                        Color32::TRANSPARENT
+                        BORDER_DIM
                     },
                 ))
-                .corner_radius(CornerRadius::same(6))
-                .min_size(Vec2::new(ui.available_width(), 34.0));
+                .corner_radius(CornerRadius::same(1))
+                .min_size(Vec2::new(ui.available_width(), 34.0_f32));
 
-                if ui
+                let resp = ui
                     .add(btn)
-                    .on_hover_cursor(egui::CursorIcon::PointingHand)
-                    .clicked()
-                {
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                if selected {
+                    let r = resp.rect;
+                    ui.painter().line_segment(
+                        [pos2(r.left() + 1.5_f32, r.top()), pos2(r.left() + 1.5_f32, r.bottom())],
+                        Stroke::new(3.5_f32, ACCENT_YELLOW),
+                    );
+                }
+                if resp.clicked() {
                     app.active_tab = tab;
                 }
-                ui.add_space(2.0);
+                ui.add_space(3.0_f32);
             }
 
-            ui.add_space(16.0);
-            ui.separator();
-            ui.add_space(8.0);
+            ui.add_space(12.0_f32);
+            cyber_stripe_divider(ui, 2.0_f32);
+            ui.add_space(8.0_f32);
             ui.label(
-                RichText::new("QUICK REFERENCE")
-                    .size(10.5)
+                RichText::new("// 1.15.3 CHEAT SHEET")
+                    .font(mono_font(10.0_f32))
                     .strong()
-                    .color(TEXT_MUTED),
+                    .color(COLOR_CRIMSON),
             );
-            ui.add_space(4.0);
-            ui.label(RichText::new("• Army: 50% Inf / 50% Art").size(11.0).color(TEXT_SECONDARY));
-            ui.label(RichText::new("• Navy: 50% Light / 50% Cap").size(11.0).color(TEXT_SECONDARY));
-            ui.label(RichText::new("• Econ: LF + Proportional Tax").size(11.0).color(TEXT_SECONDARY));
-            ui.label(RichText::new("• Infamy: <25 / <50 / <100").size(11.0).color(TEXT_SECONDARY));
-            ui.label(RichText::new("• Unrec: NEVER deficit spend").size(11.0).color(TEXT_SECONDARY));
+            ui.add_space(4.0_f32);
+            let tips = [
+                ("ARMY", "50% Inf / 50% Art"),
+                ("NAVY", "4-Class + 1 Adm/Fleet"),
+                ("WAR", "0-100% / Mid-War Enforce"),
+                ("GOOD", "Copper → Electrics spike"),
+                ("SOC", "Factory Councils → CR"),
+                ("DEBT", "Unrec: NEVER red!"),
+            ];
+            for (k, v) in tips {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(format!("{}:", k))
+                            .font(mono_font(10.0_f32))
+                            .strong()
+                            .color(COLOR_CYAN),
+                    );
+                    ui.label(RichText::new(v).size(10.5_f32).color(TEXT_SECONDARY));
+                });
+            }
+
+            ui.with_layout(Layout::bottom_up(Align::LEFT), |ui| {
+                cyber_tag(ui, "IVAN-CHAI READY", COLOR_CRIMSON, COLOR_CRIMSON_BG);
+            });
         });
 
-    // OPTIONAL RIGHT NOTES PANEL
+    // OPTIONAL RIGHT SCRATCHPAD
     if app.show_notes {
         egui::SidePanel::right("notes_panel")
             .resizable(true)
-            .default_width(260.0)
-            .min_width(200.0)
+            .default_width(268.0_f32)
+            .min_width(210.0_f32)
             .frame(
                 Frame::new()
                     .fill(BG_SIDEBAR)
-                    .stroke(Stroke::new(1.0, BORDER_SUBTLE))
+                    .stroke(Stroke::new(1.0_f32, BORDER_CYAN_DIM))
                     .inner_margin(Margin::same(10)),
             )
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.label(
-                        RichText::new("Campaign Notes")
+                        RichText::new("// NETRUNNER NOTES")
+                            .font(mono_font(11.5_f32))
                             .strong()
-                            .color(ACCENT_GOLD),
+                            .color(ACCENT_YELLOW),
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.small_button("×").clicked() {
+                        if ui.small_button("X").clicked() {
                             app.show_notes = false;
                         }
                     });
                 });
                 ui.label(
-                    RichText::new("Auto-saved locally between sessions.")
-                        .size(10.5)
+                    RichText::new("Auto-synced locally across sessions.")
+                        .size(10.5_f32)
                         .color(TEXT_MUTED),
                 );
-                ui.add_space(6.0);
+                ui.add_space(6.0_f32);
                 let avail_h = ui.available_height();
                 ui.add(
                     TextEdit::multiline(&mut app.state.notes)
+                        .font(mono_font(11.5_f32))
                         .desired_width(f32::INFINITY)
-                        .desired_rows((avail_h / 18.0).max(8.0) as usize)
-                        .hint_text("Jot down truce timers, states to grab, law targets, resource deficits..."),
+                        .desired_rows((avail_h / 18.0_f32).max(8.0_f32) as usize)
+                        .hint_text("Truce timers, Copper/Oil targets, Mirror goal defenses..."),
                 );
             });
     }
 
-    // MAIN CONTENT AREA
+    // MAIN VIEWPORT WITH NIGHT CITY GRID BACKDROP
     egui::CentralPanel::default()
-        .frame(Frame::new().fill(BG_CANVAS).inner_margin(Margin::same(14)))
-        .show(ctx, |ui| match app.active_tab {
-            DashboardTab::Roadmap => roadmap::render_roadmap(app, ui),
-            DashboardTab::Compendium => compendium::render_compendium(app, ui),
-            DashboardTab::ConstructionTool => tools::render_construction_tool(app, ui),
-            DashboardTab::LawTaxTool => tools::render_law_tax_tool(app, ui),
-            DashboardTab::MilitaryTool => tools::render_military_tool(app, ui),
-            DashboardTab::DiploTool => tools::render_diplo_tool(app, ui),
-            DashboardTab::StatePlanner => tools::render_state_planner(app, ui),
+        .frame(Frame::new().fill(Color32::TRANSPARENT).inner_margin(Margin::same(14)))
+        .show(ctx, |ui| {
+            paint_cyber_backdrop(ui);
+            match app.active_tab {
+                DashboardTab::Roadmap => roadmap::render_roadmap(app, ui),
+                DashboardTab::Compendium => compendium::render_compendium(app, ui),
+                DashboardTab::ConstructionTool => tools::render_construction_tool(app, ui),
+                DashboardTab::LawTaxTool => tools::render_law_tax_tool(app, ui),
+                DashboardTab::MilitaryTool => tools::render_military_tool(app, ui),
+                DashboardTab::DiploTool => tools::render_diplo_tool(app, ui),
+                DashboardTab::StatePlanner => tools::render_state_planner(app, ui),
+            }
         });
 }

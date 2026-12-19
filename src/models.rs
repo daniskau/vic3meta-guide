@@ -26,6 +26,7 @@ impl GameEra {
         }
     }
 
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             GameEra::Early1836 => "Early (1836–1854)",
@@ -47,6 +48,7 @@ pub enum CountryRank {
 }
 
 impl CountryRank {
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             CountryRank::GreatPower => "Great Power",
@@ -90,6 +92,7 @@ impl PlayDirection {
         PlayDirection::EgalitarianSnowball,
     ];
 
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             PlayDirection::IndustrialHegemon => "Hyper-Industrial GDP Maxing",
@@ -137,6 +140,7 @@ impl EconomicLaw {
         EconomicLaw::CooperativeOwnership,
     ];
 
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             EconomicLaw::Traditionalism => "Traditionalism",
@@ -165,6 +169,7 @@ impl TradeLaw {
         TradeLaw::FreeTrade,
     ];
 
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             TradeLaw::Isolationism => "Isolationism",
@@ -193,6 +198,7 @@ impl TaxationLaw {
         TaxationLaw::Graduated,
     ];
 
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             TaxationLaw::ConsumptionBased => "Consumption-Based",
@@ -222,6 +228,7 @@ impl LandReformLaw {
         LandReformLaw::CollectivizedAgriculture,
     ];
 
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             LandReformLaw::Serfdom => "Serfdom",
@@ -251,6 +258,7 @@ impl CitizenshipLaw {
         CitizenshipLaw::Multiculturalism,
     ];
 
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             CitizenshipLaw::Ethnostate => "Ethnostate",
@@ -278,6 +286,7 @@ impl EducationLaw {
         EducationLaw::PublicSchools,
     ];
 
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             EducationLaw::NoSchools => "No Schools",
@@ -304,6 +313,7 @@ impl PolicingLaw {
         PolicingLaw::MilitarizedPolice,
     ];
 
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             PolicingLaw::NoPolice => "No Police",
@@ -341,12 +351,14 @@ impl Default for CurrentLaws {
 
 #[derive(Debug, Clone)]
 pub struct CountryProfile {
+    #[allow(dead_code)]
     pub id: &'static str,
     pub name: &'static str,
     pub aliases: &'static [&'static str],
     pub region: &'static str,
     pub rank: CountryRank,
     pub tier: &'static str,
+    #[allow(dead_code)]
     pub is_archetype: bool,
     pub summary: &'static str,
     pub starting_laws: CurrentLaws,
@@ -397,6 +409,7 @@ impl MetaCategory {
         MetaCategory::CountryOpeners,
     ];
 
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             MetaCategory::EconomyConstruction => "Economy & Construction",
@@ -412,6 +425,7 @@ impl MetaCategory {
 
 #[derive(Debug, Clone)]
 pub struct MetaGuideEntry {
+    #[allow(dead_code)]
     pub id: &'static str,
     pub title: &'static str,
     pub category: MetaCategory,
@@ -440,6 +454,7 @@ impl RoadmapPhase {
         RoadmapPhase::LateGame,
     ];
 
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             RoadmapPhase::DayZero => "Day 0 Setup",
@@ -467,6 +482,7 @@ pub enum StepPriority {
 }
 
 impl StepPriority {
+    #[allow(dead_code)]
     pub fn label(self) -> &'static str {
         match self {
             StepPriority::Critical => "CRITICAL",

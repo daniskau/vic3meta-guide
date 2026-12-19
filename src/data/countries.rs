@@ -29,6 +29,7 @@ impl CountriesFilterGroup {
     }
 }
 
+#[cfg(test)]
 pub fn playable_countries() -> &'static [CountryProfile] {
     COUNTRIES
 }
@@ -96,7 +97,7 @@ static COUNTRIES: &[CountryProfile] = &[
             "Midlands (Iron + Coal + High Pop — prime heavy industry hub)",
             "Lancashire (Coal + Iron + Textiles + Harbor)",
             "Yorkshire (Coal + Iron + Steel synergy)",
-            "Lowlands (Iron + Coal + Shipbuilding)",
+            "South-West England (Copper deposits for 1.15 Electrics!) & Lowlands",
         ],
         bottlenecks: &[
             "Low starting raw silk/dye domestically (rely on EIC/Qing trade)",
@@ -383,7 +384,7 @@ static COUNTRIES: &[CountryProfile] = &[
         key_states: &[
             "Pennsylvania (God-tier Coal + Iron + Wood + Huge Pop)",
             "New York (Financial/Trade/Consumer/Uni powerhouse)",
-            "Ohio & Michigan (Coal + Iron + Auto/Steel late-game)",
+            "Ohio & Michigan (Coal + Iron + Copper + Auto/Steel late-game)",
             "Texas & California (Oil + Gold + Migration magnets)",
         ],
         bottlenecks: &[
@@ -524,6 +525,7 @@ static COUNTRIES: &[CountryProfile] = &[
         recommended_bloc: "Trade League or Sovereign Empire",
         recommended_companies: &[
             "Mitsubishi (Shipping, Coal, Heavy Industry)",
+            "Sumitomo (Copper + Mining — huge 1.15 Electrics synergy!)",
             "Mitsui / Zaibatsu Iron & Textiles",
             "Nippon Steel / Yawata",
         ],
@@ -683,7 +685,7 @@ static COUNTRIES: &[CountryProfile] = &[
         early_expansion: &[
             "Uruguay / Paraguay / Bolivia (regional consolidation)",
             "Colombia / Venezuela (coal + oil)",
-            "Peru-Bolivia (gold, sulfur, iron)",
+            "Peru-Bolivia / Chile (gold, sulfur, iron & massive 1.15 Copper!)",
         ],
         signature_mechanics: &[
             "Magnanimous Monarch journal entry rewards keeping Pedro II strong — or go Republic for reform speed.",
