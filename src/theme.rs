@@ -1,6 +1,6 @@
 use egui::{
     epaint::PathStroke, pos2, vec2, Align2, Color32, Context, CornerRadius, FontFamily, FontId,
-    Frame, Margin, Painter, Rect, Response, RichText, Sense, Shape, Stroke, Ui, Visuals,
+    Frame, Margin, Rect, Response, RichText, Sense, Shape, Stroke, Ui, Visuals,
 };
 
 // Cyberpunk 2077 / Night City Netrunner HUD Palette
@@ -27,8 +27,8 @@ pub const COLOR_AMBER_BG: Color32 = Color32::from_rgb(0x2B, 0x20, 0x09);
 
 pub const BORDER_DIM: Color32 = Color32::from_rgb(0x22, 0x2D, 0x42);
 pub const BORDER_CYAN_DIM: Color32 = Color32::from_rgb(0x13, 0x52, 0x61);
-pub const GRID_LINE: Color32 = Color32::from_rgba_premultiplied(0x00, 0xF0, 0xFF, 0x0E);
-pub const SCANLINE: Color32 = Color32::from_rgba_premultiplied(0x00, 0x00, 0x00, 0x26);
+pub const GRID_LINE: Color32 = Color32::from_rgb(0x10, 0x20, 0x2B);
+pub const SCANLINE: Color32 = Color32::from_rgba_premultiplied(0x00, 0x00, 0x00, 32);
 
 pub const TEXT_PRIMARY: Color32 = Color32::from_rgb(0xF0, 0xF4, 0xFF);
 pub const TEXT_SECONDARY: Color32 = Color32::from_rgb(0x9C, 0xB0, 0xCC);
@@ -134,54 +134,6 @@ fn chamfer_points(rect: Rect, cut: f32) -> Vec<egui::Pos2> {
     ]
 }
 
-fn paint_chamfer_frame(
-    painter: &Painter,
-    rect: Rect,
-    fill: Color32,
-    border: Color32,
-    border_w: f32,
-    accent_top: Option<Color32>,
-    cut: f32,
-) {
-    let pts = chamfer_points(rect, cut);
-    painter.add(Shape::convex_polygon(
-        pts.clone(),
-        fill,
-        Stroke::NONE,
-    ));
-    let mut closed = pts.clone();
-    closed.push(pts[0]);
-    painter.add(Shape::line(closed, PathStroke::new(border_w, border)));
-
-    if let Some(accent) = accent_top {
-        let bar_end = (rect.right() - cut - 12.0_f32).max(rect.left() + 18.0_f32);
-        painter.line_segment(
-            [pos2(rect.left(), rect.top() + 1.0_f32), pos2(bar_end, rect.top() + 1.0_f32)],
-            Stroke::new(2.5_f32, accent),
-        );
-    }
-
-    // Corner targeting ticks (top-left & bottom-right)
-    let tick = 8.0_f32;
-    let tick_col = accent_top.unwrap_or(border);
-    painter.line_segment(
-        [pos2(rect.left(), rect.top()), pos2(rect.left() + tick, rect.top())],
-        Stroke::new(2.0_f32, tick_col),
-    );
-    painter.line_segment(
-        [pos2(rect.left(), rect.top()), pos2(rect.left(), rect.top() + tick)],
-        Stroke::new(2.0_f32, tick_col),
-    );
-    painter.line_segment(
-        [pos2(rect.right(), rect.bottom()), pos2(rect.right() - tick, rect.bottom())],
-        Stroke::new(2.0_f32, tick_col),
-    );
-    painter.line_segment(
-        [pos2(rect.right(), rect.bottom()), pos2(rect.right(), rect.bottom() - tick)],
-        Stroke::new(2.0_f32, tick_col),
-    );
-}
-
 /// Custom-painted chamfered Cyberpunk panel container.
 pub fn cyber_panel<R>(
     ui: &mut Ui,
@@ -196,23 +148,14 @@ pub fn cyber_panel<R>(
         .inner_margin(Margin::same(13))
         .show(ui, add_contents);
 
-    paint_chamfer_frame(
-        ui.painter(),
-        inner.response.rect,
-        BG_CARD,
-        border,
-        1.2_f32,
-        accent_top,
-        cut,
-    );
-    // Move newly painted shapes behind the panel's contents by replacing the noop placeholder
-    let pts = chamfer_points(inner.response.rect, cut);
+    // Move chamfered background strictly behind the panel's contents by replacing the noop placeholder
+    let r = inner.response.rect;
+    let pts = chamfer_points(r, cut);
     let mut bg_shapes = vec![Shape::convex_polygon(pts.clone(), BG_CARD, Stroke::NONE)];
     let mut closed = pts;
     closed.push(closed[0]);
     bg_shapes.push(Shape::line(closed, PathStroke::new(1.2_f32, border)));
     if let Some(accent) = accent_top {
-        let r = inner.response.rect;
         let bar_end = (r.right() - cut - 12.0_f32).max(r.left() + 18.0_f32);
         bg_shapes.push(Shape::line_segment(
             [pos2(r.left(), r.top() + 1.0_f32), pos2(bar_end, r.top() + 1.0_f32)],
@@ -222,7 +165,6 @@ pub fn cyber_panel<R>(
     ui.painter().set(bg_idx, Shape::Vec(bg_shapes));
 
     // Re-draw crisp corner ticks on top of edges
-    let r = inner.response.rect;
     let tick = 7.0_f32;
     let tc = accent_top.unwrap_or(border);
     ui.painter().line_segment([pos2(r.left(), r.top()), pos2(r.left() + tick, r.top())], Stroke::new(2.0_f32, tc));
