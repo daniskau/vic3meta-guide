@@ -502,6 +502,43 @@ pub struct RoadmapStep {
     pub priority: StepPriority,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum TechTree {
+    Production,
+    Society,
+    Military,
+}
+
+impl TechTree {
+    pub const ALL: [TechTree; 3] = [TechTree::Production, TechTree::Society, TechTree::Military];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            TechTree::Production => "Production",
+            TechTree::Society => "Society",
+            TechTree::Military => "Military",
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct TechEntry {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub tree: TechTree,
+    pub tier_num: u8,
+    pub era: GameEra,
+    pub prereqs: &'static [&'static str],
+    pub summary: &'static str,
+    pub why_meta_115: &'static str,
+    pub directions: &'static [PlayDirection],
+    pub base_priority: u32,
+}
+
+fn default_ui_zoom() -> f32 {
+    1.0_f32
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CampaignState {
     pub active_country_id: String,
@@ -514,6 +551,10 @@ pub struct CampaignState {
     pub notes: String,
     pub always_on_top: bool,
     pub recent_campaigns: Vec<(String, PlayDirection)>,
+    #[serde(default = "default_ui_zoom")]
+    pub ui_zoom: f32,
+    #[serde(default)]
+    pub researched_techs: HashSet<String>,
 }
 
 impl Default for CampaignState {
@@ -529,6 +570,8 @@ impl Default for CampaignState {
             notes: String::new(),
             always_on_top: false,
             recent_campaigns: Vec::new(),
+            ui_zoom: default_ui_zoom(),
+            researched_techs: HashSet::new(),
         }
     }
 }

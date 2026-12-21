@@ -1,8 +1,10 @@
-use crate::data::direction_profile;
+use std::collections::HashSet;
+
+use crate::data::{direction_profile, tech_by_id, tech_entries};
 use crate::models::{
-    CitizenshipLaw, CountryProfile, CountryRank, CurrentLaws, EconomicLaw, EducationLaw,
+    CitizenshipLaw, CountryProfile, CountryRank, CurrentLaws, EconomicLaw, EducationLaw, GameEra,
     LandReformLaw, PlayDirection, PolicingLaw, RoadmapPhase, RoadmapStep, StepPriority,
-    TaxationLaw, TradeLaw,
+    TaxationLaw, TechEntry, TradeLaw,
 };
 
 // ==================== ROADMAP GENERATOR ====================
@@ -1322,6 +1324,132 @@ pub fn evaluate_state_hub(t: StateTraits) -> StateHubReport {
     }
 }
 
+// ==================== 6. TECH RUSH ADVISOR ====================
+
+#[derive(Debug, Clone)]
+pub struct TechRecommendation {
+    pub tech: &'static TechEntry,
+    pub score: u32,
+    pub reason: String,
+    pub prereqs_met: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct TechAdvice {
+    pub top_pick: Option<TechRecommendation>,
+    pub runner_ups: Vec<TechRecommendation>,
+    pub researched_count: usize,
+    pub total_count: usize,
+}
+
+fn era_order(era: GameEra) -> u8 {
+    match era {
+        GameEra::Early1836 => 0,
+        GameEra::Mid1855 => 1,
+        GameEra::Late1885 => 2,
+        GameEra::Endgame1910 => 3,
+    }
+}
+
+pub fn recommend_next_techs(
+    researched: &HashSet<String>,
+    direction: PlayDirection,
+    rank: CountryRank,
+    era: GameEra,
+) -> TechAdvice {
+    let all = tech_entries();
+    let total_count = all.len();
+    let researched_count = all.iter().filter(|t| researched.contains(t.id)).count();
+    let cur_era_idx = era_order(era);
+
+    let mut candidates = Vec::new();
+    for tech in all {
+        if researched.contains(tech.id) {
+            continue;
+        }
+        let missing_prereqs: Vec<&str> = tech
+            .prereqs
+            .iter()
+            .copied()
+            .filter(|p| !researched.contains(*p))
+            .collect();
+        let prereqs_met = missing_prereqs.is_empty();
+
+        let mut score = tech.base_priority;
+        let mut reasons = Vec::new();
+
+        if tech.directions.contains(&direction) {
+            score += 30;
+            reasons.push(format!("strong match for {}", direction.short_label()));
+        }
+
+        let tech_era_idx = era_order(tech.era);
+        if tech_era_idx <= cur_era_idx {
+            score += 20;
+            if tech_era_idx < cur_era_idx {
+                score += 8;
+                reasons.push("foundational catch-up tech".to_string());
+            } else {
+                reasons.push("key timing for your current era".to_string());
+            }
+        } else {
+            let gap = (tech_era_idx - cur_era_idx) as u32;
+            score = score.saturating_sub(gap * 16);
+        }
+
+        if !rank.is_recognized()
+            && matches!(
+                tech.id,
+                "line_infantry" | "empiricism" | "stock_exchange" | "dialectics" | "skirmish_infantry"
+            )
+        {
+            score += 22;
+            reasons.push("priority for unrecognized modernization & recognition".to_string());
+        }
+
+        if !prereqs_met {
+            score = score.saturating_sub(65);
+            let names: Vec<&str> = missing_prereqs
+                .iter()
+                .map(|id| tech_by_id(id).map(|e| e.name).unwrap_or(id))
+                .collect();
+            reasons.push(format!("requires {} first", names.join(", ")));
+        }
+
+        let reason = if reasons.is_empty() {
+            tech.why_meta_115.to_string()
+        } else {
+            let joined = reasons.join(" · ");
+            format!("Recommended: {}.", joined)
+        };
+
+        candidates.push(TechRecommendation {
+            tech,
+            score,
+            reason,
+            prereqs_met,
+        });
+    }
+
+    candidates.sort_by(|a, b| {
+        b.prereqs_met
+            .cmp(&a.prereqs_met)
+            .then_with(|| b.score.cmp(&a.score))
+            .then_with(|| a.tech.tier_num.cmp(&b.tech.tier_num))
+    });
+
+    let mut iter = candidates.into_iter();
+    let top_pick = iter.next();
+    let runner_ups = iter.take(3).collect();
+
+    TechAdvice {
+        top_pick,
+        runner_ups,
+        researched_count,
+        total_count,
+    }
+}
+
 // ==================== UNIT TESTS ====================
 
 #[cfg(test)]
@@ -1448,5 +1576,78 @@ mod tests {
         assert!(rep.construction_score >= 95);
         assert_eq!(rep.best_role, "Premier Construction & MAPI Hub");
         assert!(rep.build_stack.iter().any(|s| s.contains("Copper")));
+    }
+
+    #[test]
+    fn test_tech_database_and_prereqs_valid() {
+        let all = tech_entries();
+        assert_eq!(all.len(), 28);
+        for t in all {
+            for p in t.prereqs {
+                assert!(
+                    tech_by_id(p).is_some(),
+                    "Missing prereq '{}' referenced by '{}'",
+                    p,
+                    t.id
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_tech_advisor_respects_prereqs_and_advances() {
+        let mut researched = HashSet::new();
+        let first = recommend_next_techs(
+            &researched,
+            PlayDirection::IndustrialHegemon,
+            CountryRank::GreatPower,
+            GameEra::Early1836,
+        );
+        let top1 = first.top_pick.expect("has top pick");
+        assert!(top1.prereqs_met);
+        assert_eq!(first.researched_count, 0);
+        assert_eq!(first.total_count, 28);
+
+        // Steel-Frame should not be suggested before Bessemer Process & Railways
+        researched.insert(top1.tech.id.to_string());
+        let second = recommend_next_techs(
+            &researched,
+            PlayDirection::IndustrialHegemon,
+            CountryRank::GreatPower,
+            GameEra::Mid1855,
+        );
+        let top2 = second.top_pick.expect("has second pick");
+        assert_ne!(top2.tech.id, top1.tech.id);
+        assert_ne!(top2.tech.id, "steel_frame_buildings");
+        assert!(top2.prereqs_met);
+        assert_eq!(second.researched_count, 1);
+
+        // Unrecognized modernization boosts empiricism / stock exchange / line infantry
+        let unrec = recommend_next_techs(
+            &HashSet::new(),
+            PlayDirection::RapidModernization,
+            CountryRank::UnrecognizedMajor,
+            GameEra::Early1836,
+        );
+        let u_top = unrec.top_pick.expect("has unrec top pick");
+        assert!(matches!(
+            u_top.tech.id,
+            "stock_exchange" | "empiricism" | "line_infantry" | "atmospheric_engine"
+        ));
+
+        // Unification Rush scores nationalism ahead of unrelated colonial tech
+        let uni = recommend_next_techs(
+            &HashSet::new(),
+            PlayDirection::UnificationRush,
+            CountryRank::GreatPower,
+            GameEra::Early1836,
+        );
+        let uni_all: Vec<_> = uni
+            .top_pick
+            .into_iter()
+            .chain(uni.runner_ups)
+            .map(|r| r.tech.id)
+            .collect();
+        assert!(uni_all.contains(&"nationalism") || uni_all.contains(&"stock_exchange"));
     }
 }

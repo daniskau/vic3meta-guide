@@ -1,6 +1,6 @@
-# VIC3 // Netrunner META Companion (`vic3meta-guide`)
+# Victoria 3 META Companion (`vic3meta-guide`)
 
-A fast, lightweight, offline-first **native Rust GUI** companion app for **Victoria 3 (Patch 1.15.3 "Ivan-Chai" / *State & Revolution*)** targeting **Windows 11 (x86_64)** — styled as a **Cyberpunk 2077 / Night City Netrunner HUD** with chamfered panels, tactical grid backdrop, Cyber Yellow (`#FCEE0A`) / Netrunner Cyan (`#00F0FF`) / Crimson (`#FF2A6D`) neon telemetry, and an **Always-On-Top** pin mode for Borderless Fullscreen play.
+A fast, lightweight, offline-first **native Rust GUI** companion app for **Victoria 3 (Patch 1.15.3 "Ivan-Chai" / *State & Revolution*)** targeting **Windows 11 (x86_64)** — designed with a clean, calm **modern dark mode**, comfortable larger text, adjustable **UI Zoom (`100%`–`145%` + `A-`/`A+`)**, an interactive **Tech Rush Advisor**, and an **Always-On-Top** pin mode for Borderless Fullscreen play.
 
 ---
 
@@ -12,11 +12,11 @@ Just want to run the app without installing Rust or developer tools?
 - **All Releases:** [GitHub Releases Page](https://github.com/daniskau/vic3meta-guide/releases/latest)
 
 ### How to Run
-1. Download **`vic3meta-guide.exe`** from the link above (~3.7 MB standalone executable — no installer or extra files needed).
+1. Download **`vic3meta-guide.exe`** from the link above (~3.8 MB standalone executable — no installer or extra files needed).
 2. Double-click **`vic3meta-guide.exe`** to launch.
 3. **If Windows SmartScreen appears** (*"Windows protected your PC"*): this is normal for unsigned open-source `.exe` files. Click **More info** → **Run anyway**.
 
-*(Tip: Click **PIN ON TOP** in the top bar while playing Victoria 3 in Borderless Fullscreen.)*
+*(Tips: Use the **`100%`–`145%` / `A-` / `A+`** text zoom buttons in the top bar for comfortable reading on a second monitor, and click **Pin on Top** while playing Victoria 3 in Borderless Fullscreen.)*
 
 ---
 
@@ -87,15 +87,19 @@ This compiles an optimized, stripped standalone binary with no console window at
 
 ## Features
 
-### 1. Country & Strategic Directive Launcher
+### 1. Country & Playstyle Launcher
 - **24 curated starting countries** with aliases (`uk`, `usa`, `china`, `ottomans`, etc.) plus **4 custom country archetypes** so any country you type gets a tailored plan.
-- **8 strategic play directions** with `[FIT]` badges highlighting recommended pairings, recent links quick-resume, and local auto-persistence.
+- **8 strategic playstyles** with `Best Fit` badges highlighting recommended pairings, recent campaigns quick-resume, and local auto-persistence.
 
 ### 2. Tailored Campaign Roadmap
-- Interactive phase-by-phase checklist (**Day 0**, **Early 1836–1854**, **Mid 1855–1884**, **Late 1885–1936**) covering country openers, MAPI resource states (including **1.15 Copper**), bottlenecks, signature mechanics, Power Bloc & Company picks, and direction milestones.
+- Interactive phase-by-phase checklist (**Day 0**, **Early 1836–1854**, **Mid 1855–1884**, **Late 1885–1936**) covering country openers, MAPI resource states (including **1.15 Copper**), bottlenecks, signature mechanics, Power Bloc & Company picks, and playstyle milestones.
 
-### 3. Patch 1.15.3 META Archive (`32` Guides)
-Covers modern Victoria 3 mechanics through **1.9 (World Market/Companies)**, **1.13 (Naval Overhaul)**, and **1.15.3 ("Ivan-Chai" / *State & Revolution*)**:
+### 3. Interactive Tech Rush Advisor (NEW in v0.2.0)
+- **28 high-impact Patch 1.15.3 META technologies** across `Production`, `Society`, and `Military` with prerequisite tracking.
+- Highlights your single **"Next Best Tech to Research"** tailored to your playstyle, nation rank (recognized vs unrecognized), and current era, plus **Up Next** runner-ups and one-click **"Mark as Researched"**.
+
+### 4. Patch 1.15.3 META Guides (`32` Guides)
+Searchable, category- and era-filtered library covering **1.9 (World Market/Companies)**, **1.13 (Naval Overhaul)**, and **1.15.3 ("Ivan-Chai" / *State & Revolution*)**:
 - **Construction Loop & PM Staggering** (depressing inputs -15% to -30% first, state-by-state transitions, 1.15.3 Bulk Building Actions)
 - **Copper Resource (1.15)** alongside Oil & Rubber (SW England, USA, Chile, Peru, Australia, Katanga, Northern Rhodesia; General Electric, Sumitomo, Norsk Hydro)
 - **Socialism & Politics Rework (1.15)** — **Factory Councils** prerequisite for **Council Republic**, autonomous Trade Union law pushing & purges, Regime Change exporting, flat political strength rebalance, Women's Suffrage female commanders
@@ -104,12 +108,17 @@ Covers modern Victoria 3 mechanics through **1.9 (World Market/Companies)**, **1
 - **Post-1.13 4-Class Navy Rework** — physical ships (Capital, Cruiser, Torpedo Craft, Supply), Ship Designer/Flagships, Torpedo/Sub Wolfpacks, single high-rank admiral per fleet, Coaling Stations, **1.15 Auto-Replace queue**, and **Cold System** sea freezes
 - **1.15.3 Treaty Articles** — *Become Protectorate* & *Become Tributary*
 
-### 4. Five Integrated Decision Calculators
+### 5. Five Integrated Decision Calculators
 1. **Construction Loop & Deficit Calculator** — Wooden / Iron-Frame / Steel-Frame / Arc-Welded exact inputs, price % sliders, weekly cost, £/CP, supporting buildings, rank-aware deficit verdict.
 2. **Law Reform & Tax Yield Advisor** — Top 3 highest-ROI next reforms (reflects 1.15 Factory Councils → Council Republic path) + workforce-based taxation comparator.
 3. **Army & 4-Class Navy Builder** — Army `50/50 Standard`, `100% Inf Defense`, `50/50 Cav Blitz`, `50/40/10 Combined` + mobilization options & supply estimates; **4-Class Navy** (`Balanced Battlefleet`, `Torpedo/Sub Wolfpack`, `Overseas Expeditionary`) with Capital/Cruiser/Torpedo/Supply counts & safe landing capacity.
 4. **Infamy, Power Bloc & 1.15 Treaties** — Decay rate, years to `<25` / `0`, coalition alerts, `Become Protectorate/Tributary`, and 1.15 War Support reminders.
 5. **State & MAPI Hub Scanner** — Scores Construction / Heavy Industry / Consumer Trade roles with **Copper Mines (1.15 Electrics)** and Coaling Port traits.
+
+### 6. Readability & Companion QoL
+- Clean, calm **modern dark mode** with larger proportional fonts (`14.5px` body).
+- Persistent top-bar **Text Zoom (`A-` / `100%` / `115%` / `130%` / `145%` / `A+`)** buttons.
+- **Pin on Top** mode for Borderless Fullscreen and auto-saved **Campaign Notes** drawer.
 
 ## License
 
