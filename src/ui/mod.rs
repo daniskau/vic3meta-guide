@@ -12,14 +12,14 @@ use egui::{
 
 use crate::data::{country_by_id, CountriesFilterGroup};
 use crate::engine::{
-    generate_roadmap, ArmyDoctrine, ArmyTechTier, ConstructionPM, ConstructionPriceMods,
-    MobilizationOptions, NavyDoctrine, StateTraits,
+    generate_roadmap, recommend_next_law, recommend_next_techs, ArmyDoctrine, ArmyTechTier,
+    ConstructionPM, ConstructionPriceMods, MobilizationOptions, NavyDoctrine, StateTraits,
 };
 use crate::models::{CampaignState, CountryProfile, GameEra, MetaCategory, RoadmapPhase, TechTree};
 use crate::theme::{
     pill_badge, zoom_controls, ACCENT_PRIMARY, ACCENT_PRIMARY_SOFT, BG_CANVAS, BG_ELEVATED,
-    BG_SIDEBAR, BORDER_SUBTLE, COLOR_GREEN, COLOR_GREEN_BG, TEXT_MUTED, TEXT_PRIMARY,
-    TEXT_SECONDARY,
+    BG_INPUT, BG_SIDEBAR, BORDER_SUBTLE, COLOR_AMBER, COLOR_GREEN, COLOR_GREEN_BG, TEXT_MUTED,
+    TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
 const STORAGE_KEY: &str = "vic3meta_campaign_state_v1";
@@ -402,22 +402,89 @@ fn render_dashboard(app: &mut Vic3App, ctx: &egui::Context) {
             ui.separator();
             ui.add_space(8.0_f32);
             ui.label(
-                RichText::new("Patch 1.15.3 Quick Tips")
+                RichText::new("Up Next")
                     .size(12.5_f32)
                     .strong()
                     .color(TEXT_MUTED),
             );
             ui.add_space(4.0_f32);
-            let tips = [
-                "Army: 50% Inf / 50% Art",
-                "Navy: 4-Class, 1 adm/fleet",
-                "War: 0-100%, mid-war enforce",
-                "Copper spikes w/ Electricity",
-                "Factory Councils -> Council Rep",
-                "Unrecognized: stay cash-positive",
+
+            let country = app.active_country_profile();
+            let roadmap_steps = generate_roadmap(country, app.state.direction);
+            let next_step = roadmap_steps
+                .iter()
+                .find(|s| !app.state.completed_steps.contains(&s.id))
+                .map(|s| s.title.as_str())
+                .unwrap_or("All roadmap steps complete");
+
+            let tech_advice = recommend_next_techs(
+                &app.state.researched_techs,
+                app.state.direction,
+                country.rank,
+                app.state.era,
+            );
+            let next_tech = tech_advice
+                .top_pick
+                .as_ref()
+                .map(|r| r.tech.name)
+                .unwrap_or("All META techs researched");
+
+            let law_recs =
+                recommend_next_law(&app.state.current_laws, app.state.direction, country.rank);
+            let next_law = law_recs
+                .first()
+                .map(|r| r.target_law)
+                .unwrap_or("Law set aligned with META");
+
+            let up_next_items = [
+                ("ROADMAP", next_step, COLOR_GREEN, DashboardTab::Roadmap),
+                ("TECH", next_tech, ACCENT_PRIMARY, DashboardTab::TechRush),
+                ("LAW", next_law, COLOR_AMBER, DashboardTab::LawTaxTool),
             ];
-            for t in tips {
-                ui.label(RichText::new(format!("• {}", t)).size(12.5_f32).color(TEXT_SECONDARY));
+
+            for (idx, (tag, text, accent, target_tab)) in up_next_items.into_iter().enumerate() {
+                let inner = Frame::new()
+                    .fill(BG_INPUT)
+                    .stroke(Stroke::new(1.0_f32, BORDER_SUBTLE))
+                    .corner_radius(CornerRadius::same(6))
+                    .inner_margin(Margin::symmetric(9, 7))
+                    .show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.label(
+                            RichText::new(tag)
+                                .size(10.5_f32)
+                                .strong()
+                                .color(accent),
+                        );
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new(text).size(12.5_f32).color(TEXT_PRIMARY),
+                            )
+                            .wrap(),
+                        );
+                    });
+
+                let resp = ui
+                    .interact(
+                        inner.response.rect,
+                        ui.id().with(("up_next_card", idx)),
+                        egui::Sense::click(),
+                    )
+                    .on_hover_cursor(egui::CursorIcon::PointingHand)
+                    .on_hover_text(format!("Jump to {}", tag));
+
+                if resp.hovered() {
+                    ui.painter().rect_stroke(
+                        inner.response.rect,
+                        CornerRadius::same(6),
+                        Stroke::new(1.0_f32, accent),
+                        egui::StrokeKind::Inside,
+                    );
+                }
+                if resp.clicked() {
+                    app.active_tab = target_tab;
+                }
+                ui.add_space(5.0_f32);
             }
         });
 
