@@ -1,6 +1,6 @@
 use egui::{
-    pos2, vec2, Align2, Color32, Context, CornerRadius, FontFamily, FontId, Frame, Margin, Rect,
-    Response, RichText, Sense, Stroke, TextStyle, Ui, Visuals,
+    pos2, vec2, Align2, Color32, Context, CornerRadius, FontData, FontDefinitions, FontFamily,
+    FontId, Frame, Margin, Rect, Response, RichText, Sense, Stroke, TextStyle, Ui, Visuals,
 };
 
 // Modern Neutral Dark Mode Palette (calm, high-contrast, easy on the eyes)
@@ -37,6 +37,31 @@ pub const TEXT_ON_ACCENT: Color32 = Color32::from_rgb(0x0B, 0x12, 0x20);
 pub const ZOOM_PRESETS: [f32; 4] = [1.0_f32, 1.15_f32, 1.30_f32, 1.45_f32];
 
 pub fn apply_theme(ctx: &Context) {
+    // Load native Windows 11 fonts (Segoe UI + Consolas) when available for crisp rendering
+    // and full Unicode arrow/symbol coverage, falling back gracefully to egui's bundled fonts.
+    let mut fonts = FontDefinitions::default();
+    if let Ok(bytes) = std::fs::read("C:\\Windows\\Fonts\\segoeui.ttf") {
+        fonts
+            .font_data
+            .insert("segoe_ui".to_owned(), FontData::from_owned(bytes).into());
+        fonts
+            .families
+            .entry(FontFamily::Proportional)
+            .or_default()
+            .insert(0, "segoe_ui".to_owned());
+    }
+    if let Ok(bytes) = std::fs::read("C:\\Windows\\Fonts\\consola.ttf") {
+        fonts
+            .font_data
+            .insert("consolas".to_owned(), FontData::from_owned(bytes).into());
+        fonts
+            .families
+            .entry(FontFamily::Monospace)
+            .or_default()
+            .insert(0, "consolas".to_owned());
+    }
+    ctx.set_fonts(fonts);
+
     let mut visuals = Visuals::dark();
     visuals.window_fill = BG_CARD;
     visuals.panel_fill = BG_CANVAS;

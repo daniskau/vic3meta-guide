@@ -226,7 +226,7 @@ static COUNTRIES: &[CountryProfile] = &[
         day_one_moves: &[
             "Stack Iron-Frame Construction in Silesia and Rhineland immediately.",
             "Max relations with German minors & invite all into Zollverein Trade League.",
-            "Rush Nationalism → Pan-nationalism and keep relations cordial with Austria AFTER taking German Leadership (to form Super Germany!).",
+            "Rush Nationalism -> Pan-nationalism and keep relations cordial with Austria AFTER taking German Leadership (to form Super Germany!).",
             "Grab Schleswig-Holstein from Denmark early (ideally via ally or fast naval landing).",
         ],
         early_expansion: &[
@@ -342,7 +342,7 @@ static COUNTRIES: &[CountryProfile] = &[
         ],
         day_one_moves: &[
             "Use the Corn Laws / Tsar Alexander II heir trick to break Landowners fast.",
-            "Prioritize laws: Tenant Farmers/Homesteading → Interventionism/LF → Per Capita Tax → Public Schools.",
+            "Prioritize laws: Tenant Farmers/Homesteading -> Interventionism/LF -> Per Capita Tax -> Public Schools.",
             "Spam Wood/Iron-Frame Construction in Moscow & Perm/Donbas.",
             "Build 15–20 Universities in Moscow/St. Petersburg once iron loop stabilizes to fix tech lag.",
         ],
@@ -458,7 +458,7 @@ static COUNTRIES: &[CountryProfile] = &[
         ],
         day_one_moves: &[
             "Immediately back down to GB's ban/open market OR avoid Opium Crisis trap smartly (never take an unwinable naval war early).",
-            "Build Wood → Iron Construction in Shanxi & Shandong strictly within positive cash flow (unrecognized interest rates are lethal!).",
+            "Build Wood -> Iron Construction in Shanxi & Shandong strictly within positive cash flow (unrecognized interest rates are lethal!).",
             "Remember: taxation capacity in high-pop states costs more admin wages than extra taxes gained until late game — only build admin to stay >=0 bureaucracy.",
             "Rush Skirmish/Line Infantry + Recognition via beating Russia/Ottomans or peaceful embassy leverage.",
         ],
@@ -1127,7 +1127,7 @@ static COUNTRIES: &[CountryProfile] = &[
         ],
         day_one_moves: &[
             "Keep Russia happy (avoid Great Game backstab) while eating weak Central Asian minors.",
-            "Build Wood → Iron Construction in Tehran/Tabriz on positive budget.",
+            "Build Wood -> Iron Construction in Tehran/Tabriz on positive budget.",
             "Prioritize breaking Serfdom/Traditionalism & expanding Opium exports to Qing/World Market.",
             "Get Recognized by winning a strategic war against Ottomans/Russia once on Line/Skirmish Infantry.",
         ],
@@ -1340,7 +1340,7 @@ static COUNTRIES: &[CountryProfile] = &[
         day_one_moves: &[
             "Conquer Oyo/Benin immediately for coastal access.",
             "Bait Europe for Open Market / build Relations with GB & France so they don't eat you.",
-            "Build strictly Wood → Iron Construction on positive budget and spam Universities once profitable.",
+            "Build strictly Wood -> Iron Construction on positive budget and spam Universities once profitable.",
             "Rush Quinine/Colonization to lock out Europeans from your backyard.",
         ],
         early_expansion: &[
@@ -1497,7 +1497,7 @@ static ARCHETYPES: &[CountryProfile] = &[
             "Traditionalism/Isolationism/Serfdom throttle investment pool & tech",
         ],
         day_one_moves: &[
-            "Stay strictly cash-positive (green balance) while scaling Wood → Iron Construction.",
+            "Stay strictly cash-positive (green balance) while scaling Wood -> Iron Construction.",
             "Accept Open Market demands peacefully if stuck on Isolationism!",
             "Trigger Corn Laws or weaken Landowners via industrial buildings + universities.",
             "Beat a weak Great Power (Russia/Ottomans/Portugal) with modern Infantry+Artillery to force Recognition.",
@@ -1605,7 +1605,7 @@ static ARCHETYPES: &[CountryProfile] = &[
         signature_mechanics: &[
             "Ask overlord for law/market favors & invest heavily while protected from AI wars.",
         ],
-        recommended_bloc: "Overlord's Bloc early → Own Trade League post-independence",
+        recommended_bloc: "Overlord's Bloc early -> Own Trade League post-independence",
         recommended_companies: &[
             "High-margin export company feeding overlord market demand",
         ],

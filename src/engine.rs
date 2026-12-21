@@ -604,7 +604,7 @@ pub fn calc_tax_comparison(
             .max(1.0);
         let gain_pct = ((entries[0].index_score - cur_score) / cur_score) * 100.0;
         format!(
-            "Switch from {} → {} for an estimated +{:.0}% relative revenue efficiency with minimal lower-strata pain.",
+            "Switch from {} -> {} for an estimated +{:.0}% relative revenue efficiency with minimal lower-strata pain.",
             current_tax.label(),
             best_law.label(),
             gain_pct.max(0.0)
@@ -646,7 +646,7 @@ pub fn recommend_next_law(
     match laws.economic {
         EconomicLaw::Traditionalism => recs.push(LawRecommendation {
             category: "Economic System",
-            target_law: "Interventionism → Laissez-Faire",
+            target_law: "Interventionism -> Laissez-Faire",
             score: 100,
             impact: "GAME-CHANGING",
             rationale: "Removes crippling -15% MAPI penalty and unlocks real Investment Pool compounding.",
@@ -666,7 +666,7 @@ pub fn recommend_next_law(
             if direction == PlayDirection::EgalitarianSnowball {
                 recs.push(LawRecommendation {
                     category: "Economic System",
-                    target_law: "Laissez-Faire (early) → Cooperative Ownership (late)",
+                    target_law: "Laissez-Faire (early) -> Cooperative Ownership (late)",
                     score: 84,
                     impact: "HIGH",
                     rationale: "Build factories fast with LF first, then flip dividends to workers with Cooperative Ownership.",
@@ -688,7 +688,7 @@ pub fn recommend_next_law(
         EconomicLaw::LaissezFaire if direction == PlayDirection::EgalitarianSnowball => {
             recs.push(LawRecommendation {
                 category: "Economic System",
-                target_law: "Factory Councils → Council Republic → Cooperative Ownership (1.15)",
+                target_law: "Factory Councils -> Council Republic -> Cooperative Ownership (1.15)",
                 score: 92,
                 impact: "GAME-CHANGING",
                 rationale: "In Patch 1.15 (State & Revolution), Factory Councils is a hard prerequisite for Council Republic — engage socialist movements, then pivot to Cooperative Ownership to skyrocket SoL past 28+.",
@@ -792,7 +792,7 @@ pub fn recommend_next_law(
             target_law: "Public Schools",
             score: 82 + boost,
             impact: "HUGE",
-            rationale: "Raises Literacy → Innovation Cap → faster Tech Rush + Qualifications for heavy factories.",
+            rationale: "Raises Literacy -> Innovation Cap -> faster Tech Rush + Qualifications for heavy factories.",
             supporters: "Intelligentsia, Trade Unions",
             opposers: "Devout, Landowners",
         });
@@ -822,7 +822,7 @@ pub fn recommend_next_law(
     ) {
         recs.push(LawRecommendation {
             category: "Citizenship",
-            target_law: "Cultural Exclusion → Multiculturalism",
+            target_law: "Cultural Exclusion -> Multiculturalism",
             score: 74,
             impact: "HIGH",
             rationale: "Reduces conquered turmoil and unlocks massive global migration pools.",
@@ -1406,7 +1406,7 @@ pub fn evaluate_state_hub(t: StateTraits) -> StateHubReport {
         build_stack.push("Reserve for Pumpjacks / Oil Rigs + Power Plants late game");
     }
     if t.has_rubber {
-        build_stack.push("Rubber Plantations → Automobile / Radio / Electrics synergy");
+        build_stack.push("Rubber Plantations -> Automobile / Radio / Electrics synergy");
     }
     if t.has_harbor {
         build_stack.push("Trade Centers + Ports + Shipyards (boost World Market Trade Advantage)");

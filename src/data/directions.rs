@@ -27,10 +27,10 @@ static DIRECTIONS: &[DirectionProfile] = &[
             "Creative Legislature III (force Laissez-Faire & reforms fast)",
         ],
         priority_techs: &[
-            "Stock Exchange → Atmospheric Engine → Railways",
-            "Water-Tube Boiler → Nitroglycerin → Bessemer Process",
-            "Steel-Frame Buildings → Mutual Funds → Pumpjacks",
-            "Arc-Welding → Conveyors → Radio / Telephone",
+            "Stock Exchange -> Atmospheric Engine -> Railways",
+            "Water-Tube Boiler -> Nitroglycerin -> Bessemer Process",
+            "Steel-Frame Buildings -> Mutual Funds -> Pumpjacks",
+            "Arc-Welding -> Conveyors -> Radio / Telephone",
         ],
         early_milestones: &[
             "Stack Iron-Frame Construction Sectors in 1–2 Coal+Iron states.",
@@ -73,10 +73,10 @@ static DIRECTIONS: &[DirectionProfile] = &[
             "Internal Trade III (supply lines immune to blockades)",
         ],
         priority_techs: &[
-            "Line Infantry → Napoleon Warfare → Shrapnel Artillery",
-            "Skirmish Infantry → General Staff → Breach-Loading Artillery",
-            "Trench Infantry → Siege Artillery → War Propaganda",
-            "Stormtroopers / Tanks → Aircraft Carriers → Radio",
+            "Line Infantry -> Napoleon Warfare -> Shrapnel Artillery",
+            "Skirmish Infantry -> General Staff -> Breach-Loading Artillery",
+            "Trench Infantry -> Siege Artillery -> War Propaganda",
+            "Stormtroopers / Tanks -> Aircraft Carriers -> Radio",
         ],
         early_milestones: &[
             "Standardize main field armies to 50% Infantry / 50% Artillery.",
@@ -104,7 +104,7 @@ static DIRECTIONS: &[DirectionProfile] = &[
         tagline: "Maximize Standard of Living, literacy, and GDP per capita with clean borders.",
         philosophy: "Keep infamy near zero, hyper-optimize MAPI in 1–4 elite states, import raw inputs from the World Market while exporting luxury finished goods, and skyrocket SoL past 25 via Multiculturalism, Public Healthcare, and low taxes.",
         target_laws: &[
-            "Laissez-Faire early → Cooperative Ownership / Command late (for peak SoL)",
+            "Laissez-Faire early -> Cooperative Ownership / Command late (for peak SoL)",
             "Free Trade (cheap food/raw inputs + peak luxury exports)",
             "Graduated Taxation (shift burden off lower strata!)",
             "Public Schools + Public Health Insurance + Workers' Protections",
@@ -118,10 +118,10 @@ static DIRECTIONS: &[DirectionProfile] = &[
             "Education / Research III",
         ],
         priority_techs: &[
-            "Stock Exchange → Pharmaceuticals → Railways",
-            "Mutual Funds → Steel-Frame → Human Rights",
-            "Labor Movement → Social Security → Antibiotics",
-            "Arc-Welding → Radio → Automobile / Electrical Capacitors",
+            "Stock Exchange -> Pharmaceuticals -> Railways",
+            "Mutual Funds -> Steel-Frame -> Human Rights",
+            "Labor Movement -> Social Security -> Antibiotics",
+            "Arc-Welding -> Radio -> Automobile / Electrical Capacitors",
         ],
         early_milestones: &[
             "Pass Public Schools & Healthcare laws ASAP.",
@@ -163,10 +163,10 @@ static DIRECTIONS: &[DirectionProfile] = &[
             "Colonial Offices III (faster colonization speed)",
         ],
         priority_techs: &[
-            "Quinine → Railways → Stock Exchange",
-            "Malaria Prevention → Ironclads → Rubber Mastication",
-            "Pumpjacks → Dreadnoughts → Oil Turbine",
-            "Radio → Telephone → Commercial Agriculture",
+            "Quinine -> Railways -> Stock Exchange",
+            "Malaria Prevention -> Ironclads -> Rubber Mastication",
+            "Pumpjacks -> Dreadnoughts -> Oil Turbine",
+            "Radio -> Telephone -> Commercial Agriculture",
         ],
         early_milestones: &[
             "Grab Borneo, Niger Delta, Zanzibar, or Indochina before rivals lock them.",
@@ -195,13 +195,13 @@ static DIRECTIONS: &[DirectionProfile] = &[
         tagline: "Break Traditionalism, crush debt risk, and achieve Great Power Recognition.",
         philosophy: "Unrecognized nations play by completely different rules: debt interest rates will bankrupt you. Stay cash-positive, exploit Open Market demands peacefully, weaponize Corn Laws/Agitators to break Landowners, and punch one weak GP for Recognition.",
         target_laws: &[
-            "Escape Traditionalism → Interventionism or Laissez-Faire",
-            "Escape Serfdom → Tenant Farmers or Homesteading",
-            "Escape Isolationism → Protectionism or Free Trade",
-            "Escape Land-Based Tax → Per Capita → Proportional",
+            "Escape Traditionalism -> Interventionism or Laissez-Faire",
+            "Escape Serfdom -> Tenant Farmers or Homesteading",
+            "Escape Isolationism -> Protectionism or Free Trade",
+            "Escape Land-Based Tax -> Per Capita -> Proportional",
             "Enact Public Schools (critical to erase tech deficit!)",
         ],
-        preferred_bloc: "Join a GP Trade League early → Sovereign Empire / Trade League post-recognition",
+        preferred_bloc: "Join a GP Trade League early -> Sovereign Empire / Trade League post-recognition",
         bloc_principles: &[
             "Construction III",
             "Creative Legislature III (accelerate law reforms)",
@@ -209,10 +209,10 @@ static DIRECTIONS: &[DirectionProfile] = &[
             "Internal Trade III",
         ],
         priority_techs: &[
-            "Stock Exchange → Atmospheric Engine → Line Infantry",
-            "Empiricism → Dialectics (University throughput!) → Railways",
-            "Skirmish Infantry → Shrapnel Artillery (Recognition war toolkit!)",
-            "Water-Tube Boiler → Bessemer Process → Mutual Funds",
+            "Stock Exchange -> Atmospheric Engine -> Line Infantry",
+            "Empiricism -> Dialectics (University throughput!) -> Railways",
+            "Skirmish Infantry -> Shrapnel Artillery (Recognition war toolkit!)",
+            "Water-Tube Boiler -> Bessemer Process -> Mutual Funds",
         ],
         early_milestones: &[
             "NEVER deficit spend while unrecognized — keep weekly balance slightly green.",
@@ -254,10 +254,10 @@ static DIRECTIONS: &[DirectionProfile] = &[
             "Market Unification III",
         ],
         priority_techs: &[
-            "Stock Exchange → Railways → Mutual Funds",
-            "Pan-nationalism → Civilizing Mission (more Influence!)",
-            "Multilateral Alliances → Steel-Frame → Electrical Generation",
-            "Radio → Mass Propaganda",
+            "Stock Exchange -> Railways -> Mutual Funds",
+            "Pan-nationalism -> Civilizing Mission (more Influence!)",
+            "Multilateral Alliances -> Steel-Frame -> Electrical Generation",
+            "Radio -> Mass Propaganda",
         ],
         early_milestones: &[
             "Found or optimize your Power Bloc on Day 1.",
@@ -286,7 +286,7 @@ static DIRECTIONS: &[DirectionProfile] = &[
         philosophy: "Formables like Super Germany, Italy, Scandinavia, Arabia, or India multiply your GDP and military ceiling instantaneously for virtually zero infamy. Balance diplomatic relations, key leadership wars, and early industrial build-up around your exact unification trigger.",
         target_laws: &[
             "Interventionism or Laissez-Faire (stay ahead economically of rivals)",
-            "Per Capita → Proportional Taxation",
+            "Per Capita -> Proportional Taxation",
             "Public Schools (accelerate Society tech rush to Pan-nationalism!)",
             "Professional Army (win the critical Leadership war decisively)",
             "Cultural Exclusion",
@@ -299,10 +299,10 @@ static DIRECTIONS: &[DirectionProfile] = &[
             "Defensive / Military Cooperation III",
         ],
         priority_techs: &[
-            "Nationalism → Stock Exchange → Atmospheric Engine",
+            "Nationalism -> Stock Exchange -> Atmospheric Engine",
             "Pan-nationalism (absolute rush priority!)",
-            "Shrapnel Artillery → Skirmish Infantry (win Leadership war cleanly)",
-            "Railways → Steel-Frame → Bessemer Process",
+            "Shrapnel Artillery -> Skirmish Infantry (win Leadership war cleanly)",
+            "Railways -> Steel-Frame -> Bessemer Process",
         ],
         early_milestones: &[
             "Immediately max relations + sign Trade/Bankroll deals with all same-culture minors.",
@@ -331,7 +331,7 @@ static DIRECTIONS: &[DirectionProfile] = &[
         philosophy: "Build a massive capitalist industrial base first using Laissez-Faire to rapidly expand construction and depeasant everyone, then pivot through the 1.15 *State & Revolution* path: enact **Factory Councils** (often via insurrectionary socialist movement pressure!) to unlock **Council Republic + Cooperative Ownership + Graduated Tax**.",
         target_laws: &[
             "Phase 1: Laissez-Faire (build factories fast & grow Trade Unions!)",
-            "Phase 2 (1.15): Factory Councils prerequisite → Council Republic",
+            "Phase 2 (1.15): Factory Councils prerequisite -> Council Republic",
             "Phase 3: Cooperative Ownership + Graduated Taxation + Public Health/Schools",
             "Multiculturalism + Women's Suffrage (max workforce + female commanders!)",
             "Compulsory Primary School + Old Age Pensions",
@@ -344,10 +344,10 @@ static DIRECTIONS: &[DirectionProfile] = &[
             "Education / Health III",
         ],
         priority_techs: &[
-            "Stock Exchange → Atmospheric Engine → Railways",
-            "Egalitarianism → Labor Movement → Socialism",
-            "Mutual Funds → Steel-Frame → Human Rights",
-            "Political Agitation → Feminism → Arc-Welding",
+            "Stock Exchange -> Atmospheric Engine -> Railways",
+            "Egalitarianism -> Labor Movement -> Socialism",
+            "Mutual Funds -> Steel-Frame -> Human Rights",
+            "Political Agitation -> Feminism -> Arc-Welding",
         ],
         early_milestones: &[
             "Use Laissez-Faire initially — DO NOT rush early Command Economy before building factories!",
@@ -356,7 +356,7 @@ static DIRECTIONS: &[DirectionProfile] = &[
         ],
         mid_milestones: &[
             "Bolster Trade Unions and Intelligentsia once industrial workforce hits critical mass.",
-            "Pass Labor Movement → Human Rights → Graduated Taxation.",
+            "Pass Labor Movement -> Human Rights -> Graduated Taxation.",
             "Build strong domestic consumer supply (Grain, Clothes, Furniture, Services).",
         ],
         late_milestones: &[
