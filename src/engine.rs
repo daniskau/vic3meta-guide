@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::data::{direction_profile, tech_by_id, tech_entries};
 use crate::models::{
@@ -841,14 +841,16 @@ pub fn recommend_next_law(
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ArmyDoctrine {
     Standard5050,
+    EarlyLine7030,
     DefenseInfantry100,
     CavBlitz5050,
     Combined504010,
 }
 
 impl ArmyDoctrine {
-    pub const ALL: [ArmyDoctrine; 4] = [
+    pub const ALL: [ArmyDoctrine; 5] = [
         ArmyDoctrine::Standard5050,
+        ArmyDoctrine::EarlyLine7030,
         ArmyDoctrine::DefenseInfantry100,
         ArmyDoctrine::CavBlitz5050,
         ArmyDoctrine::Combined504010,
@@ -856,7 +858,8 @@ impl ArmyDoctrine {
 
     pub fn label(self) -> &'static str {
         match self {
-            ArmyDoctrine::Standard5050 => "50/50 Standard (Inf / Art) — META",
+            ArmyDoctrine::Standard5050 => "50/50 Standard (Inf / Art) — Shrapnel+",
+            ArmyDoctrine::EarlyLine7030 => "70/30 Early Line (Inf / Mobile Art)",
             ArmyDoctrine::DefenseInfantry100 => "100% Infantry (Defense / Garrison)",
             ArmyDoctrine::CavBlitz5050 => "50/50 Cav Blitz (Inf / Cav)",
             ArmyDoctrine::Combined504010 => "50/40/10 Combined Arms",
@@ -936,6 +939,10 @@ pub fn calc_army_plan(
             let art = total / 2;
             (total - art, art, 0)
         }
+        ArmyDoctrine::EarlyLine7030 => {
+            let art = (total as f64 * 0.30).round() as u32;
+            (total.saturating_sub(art), art, 0)
+        }
         ArmyDoctrine::DefenseInfantry100 => (total, 0, 0),
         ArmyDoctrine::CavBlitz5050 => {
             let cav = total / 2;
@@ -987,10 +994,11 @@ pub fn calc_army_plan(
     };
 
     let kill_rate_note = match doctrine {
-        ArmyDoctrine::Standard5050 => "Highest sustained kill rate & offensive breakthrough per £.",
-        ArmyDoctrine::DefenseInfantry100 => "Minimal upkeep; best for holding trenches & mountains.",
-        ArmyDoctrine::CavBlitz5050 => "Fastest province occupation; avoid heavy GP trenches.",
-        ArmyDoctrine::Combined504010 => "Balanced speed + punch; slightly weaker than pure 50/50.",
+        ArmyDoctrine::Standard5050 => "Highest sustained kill rate & offensive breakthrough per £ once Shrapnel unlocks.",
+        ArmyDoctrine::EarlyLine7030 => "Cheap early pre-Shrapnel stack: holds line well while keeping Artillery costs manageable.",
+        ArmyDoctrine::DefenseInfantry100 => "Minimal upkeep; best for holding trenches, mountains & secondary fronts.",
+        ArmyDoctrine::CavBlitz5050 => "Fastest province occupation for weak/undefended fronts; avoid heavy GP trenches.",
+        ArmyDoctrine::Combined504010 => "Balanced speed + punch; slightly weaker raw lethality than pure 50/50.",
     };
 
     let mut goods_demand = Vec::new();
@@ -1033,6 +1041,104 @@ pub fn calc_army_plan(
         avg_defense,
         kill_rate_note,
         goods_demand,
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ArmyFormation {
+    pub name: String,
+    pub battalions: u32,
+    pub doctrine: ArmyDoctrine,
+    pub tier: ArmyTechTier,
+    pub mob: MobilizationOptions,
+}
+
+#[derive(Debug, Clone)]
+pub struct FormationReport {
+    #[allow(dead_code)]
+    pub name: String,
+    pub plan: ArmyPlan,
+    pub recommended_role: &'static str,
+    pub commander_traits: &'static str,
+}
+
+#[derive(Debug, Clone)]
+pub struct MultiArmySummary {
+    pub formations: Vec<FormationReport>,
+    pub total_battalions: u32,
+    pub total_infantry: u32,
+    pub total_artillery: u32,
+    pub total_cavalry: u32,
+    pub total_attack_generals: u32,
+    pub total_defense_generals: u32,
+    pub combined_goods: Vec<(&'static str, f64)>,
+}
+
+pub fn calc_multi_army_summary(formations: &[ArmyFormation]) -> MultiArmySummary {
+    let mut reports = Vec::with_capacity(formations.len());
+    let mut total_battalions = 0u32;
+    let mut total_infantry = 0u32;
+    let mut total_artillery = 0u32;
+    let mut total_cavalry = 0u32;
+    let mut total_attack_generals = 0u32;
+    let mut total_defense_generals = 0u32;
+    let mut goods_map: HashMap<&'static str, f64> = HashMap::new();
+
+    for f in formations {
+        let plan = calc_army_plan(f.battalions, f.doctrine, f.tier, f.mob);
+        total_battalions += plan.infantry + plan.artillery + plan.cavalry;
+        total_infantry += plan.infantry;
+        total_artillery += plan.artillery;
+        total_cavalry += plan.cavalry;
+        total_attack_generals += plan.attack_generals;
+        total_defense_generals += plan.defense_generals;
+        for (g, amt) in &plan.goods_demand {
+            *goods_map.entry(*g).or_insert(0.0) += *amt;
+        }
+
+        let (recommended_role, commander_traits) = match f.doctrine {
+            ArmyDoctrine::Standard5050 => (
+                "Primary Breakthrough & Mid-War Enforcement",
+                "Offensive Planner, Expert Artillery Commander, Pillager (Attack order)",
+            ),
+            ArmyDoctrine::EarlyLine7030 => (
+                "Early Regional Wars (Pre-Shrapnel)",
+                "Balanced Infantry / Offensive Planner",
+            ),
+            ArmyDoctrine::DefenseInfantry100 => (
+                "Frontline Pin & Exhaust Enemy War Support",
+                "Stalwart Defender, Expert Defensive Planner, Mountain/Forest (Defend)",
+            ),
+            ArmyDoctrine::CavBlitz5050 => (
+                "Colonial / Undefended Rapid Occupation",
+                "Surveyor, Persistent, Aggressive (Advance)",
+            ),
+            ArmyDoctrine::Combined504010 => (
+                "Versatile Field Corps",
+                "Offensive Planner + Stalwart Defender mix",
+            ),
+        };
+
+        reports.push(FormationReport {
+            name: f.name.clone(),
+            plan,
+            recommended_role,
+            commander_traits,
+        });
+    }
+
+    let mut combined_goods: Vec<(&'static str, f64)> = goods_map.into_iter().collect();
+    combined_goods.sort_by(|a, b| b.1.total_cmp(&a.1));
+
+    MultiArmySummary {
+        formations: reports,
+        total_battalions,
+        total_infantry,
+        total_artillery,
+        total_cavalry,
+        total_attack_generals,
+        total_defense_generals,
+        combined_goods,
     }
 }
 
@@ -1450,6 +1556,278 @@ pub fn recommend_next_techs(
     }
 }
 
+// ==================== 7. "WHAT SHOULD I BUILD NEXT?" MARKET HELPER ====================
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MarketGood {
+    Iron,
+    Coal,
+    Wood,
+    Tools,
+    Steel,
+    Glass,
+    Explosives,
+    Fabric,
+    Paper,
+    Transportation,
+    Electricity,
+    Copper,
+    Oil,
+    Rubber,
+    Grain,
+    MunitionsArms,
+}
+
+impl MarketGood {
+    pub const ALL: [MarketGood; 16] = [
+        MarketGood::Iron,
+        MarketGood::Coal,
+        MarketGood::Wood,
+        MarketGood::Tools,
+        MarketGood::Steel,
+        MarketGood::Glass,
+        MarketGood::Explosives,
+        MarketGood::Fabric,
+        MarketGood::Paper,
+        MarketGood::Transportation,
+        MarketGood::Electricity,
+        MarketGood::Copper,
+        MarketGood::Oil,
+        MarketGood::Rubber,
+        MarketGood::Grain,
+        MarketGood::MunitionsArms,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            MarketGood::Iron => "Iron",
+            MarketGood::Coal => "Coal",
+            MarketGood::Wood => "Wood",
+            MarketGood::Tools => "Tools",
+            MarketGood::Steel => "Steel",
+            MarketGood::Glass => "Glass",
+            MarketGood::Explosives => "Explosives",
+            MarketGood::Fabric => "Fabric",
+            MarketGood::Paper => "Paper",
+            MarketGood::Transportation => "Transportation",
+            MarketGood::Electricity => "Electricity",
+            MarketGood::Copper => "Copper (1.15)",
+            MarketGood::Oil => "Oil",
+            MarketGood::Rubber => "Rubber",
+            MarketGood::Grain => "Grain / Food",
+            MarketGood::MunitionsArms => "Arms & Munitions",
+        }
+    }
+
+    pub fn group(self) -> &'static str {
+        match self {
+            MarketGood::Iron
+            | MarketGood::Coal
+            | MarketGood::Wood
+            | MarketGood::Tools
+            | MarketGood::Steel
+            | MarketGood::Glass
+            | MarketGood::Explosives
+            | MarketGood::Fabric => "Construction Loop",
+            MarketGood::Paper | MarketGood::Transportation | MarketGood::Electricity => {
+                "Local / Infra"
+            }
+            MarketGood::Copper | MarketGood::Oil | MarketGood::Rubber => "Strategic (1.15)",
+            MarketGood::Grain | MarketGood::MunitionsArms => "Pops & Military",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PricePressure {
+    Normal,
+    Expensive,
+    Shortage,
+}
+
+impl PricePressure {
+    pub fn label(self) -> &'static str {
+        match self {
+            PricePressure::Normal => "Normal",
+            PricePressure::Expensive => "+25%+",
+            PricePressure::Shortage => "Shortage!",
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct BuildAction {
+    pub good: MarketGood,
+    pub pressure: PricePressure,
+    pub priority_rank: u32,
+    pub urgency: &'static str,
+    pub action_title: &'static str,
+    pub detail: String,
+    pub sourcing: &'static str,
+}
+
+pub fn advise_build_order(
+    pressures: &[(MarketGood, PricePressure)],
+    rank: CountryRank,
+    era: GameEra,
+) -> Vec<BuildAction> {
+    let mut scored: Vec<(u32, BuildAction)> = Vec::new();
+
+    for &(good, pressure) in pressures {
+        if pressure == PricePressure::Normal {
+            continue;
+        }
+        let base_urgency = if pressure == PricePressure::Shortage {
+            100
+        } else {
+            40
+        };
+        let (weight, title, sourcing, mut detail): (u32, &'static str, &'static str, String) =
+            match good {
+                MarketGood::Electricity => (
+                    95,
+                    "Build Power Plants in Deficit States",
+                    "Build Locally (Non-Tradable)",
+                    "Electricity cannot be imported! Check every state with Arc-Welded or electric PMs and build Power Plants locally (watch 1.15 Copper input!).".to_string(),
+                ),
+                MarketGood::Transportation => (
+                    92,
+                    "Build Railways in Low-Infra Hubs",
+                    "Build Locally (Non-Tradable)",
+                    "Transportation is state-local. Add Railways in high-construction MAPI hubs immediately before Market Access falls below 100%.".to_string(),
+                ),
+                MarketGood::Iron => (
+                    88,
+                    "Expand Iron Mines in Construction Hub",
+                    "Build in MAPI Hub",
+                    "Iron drives the entire early/mid construction loop. Stack Iron Mines inside your main Construction state with Atmospheric/Condensing Engine PMs.".to_string(),
+                ),
+                MarketGood::Tools => (
+                    86,
+                    "Build Tooling Workshops",
+                    "Build in MAPI Hub",
+                    "Expensive Tools quietly tax EVERY mine, logging camp, and construction sector. Push Tools down to -10% to -25%.".to_string(),
+                ),
+                MarketGood::Steel => (
+                    85,
+                    "Expand Steel Mills (Bessemer/Open Hearth)",
+                    "Build in MAPI Hub",
+                    "Steel bottlenecks mid/late construction, Engines, and Railways. Co-locate next to Coal + Iron and consider a Heavy/Steel Company.".to_string(),
+                ),
+                MarketGood::Coal => (
+                    82,
+                    "Expand Coal Mines",
+                    "Build in MAPI Hub",
+                    "Coal powers Iron/Steel PMs, Railways, and Power Plants. If lacking domestic Coal, sign World Market Trade Treaties or grab Silesia/Korea/Borneo/Ruhr-tier states.".to_string(),
+                ),
+                MarketGood::Wood => (
+                    76,
+                    "Spam Logging Camps (Fast Depeasanting!)",
+                    "Build in MAPI Hub",
+                    "Logging Camps cost only 200 CP and instantly drop construction & paper costs while converting peasants twice as fast as factories.".to_string(),
+                ),
+                MarketGood::Glass => (
+                    70,
+                    "Build Glassworks (Lead + Dye/Porcelain)",
+                    "Build in MAPI Hub",
+                    "Major Steel-Frame & Arc-Welded input. Upgrade to Leaded/Automatic Glassworks once Lead is cheap.".to_string(),
+                ),
+                MarketGood::Explosives => (
+                    69,
+                    "Build Chemical Plants (Sulfur)",
+                    "Build in MAPI Hub",
+                    "Needed for Steel-Frame/Arc-Welded Construction and Nitroglycerin/Dynamite mines. Secure Sulfur (Sicily, Kyushu, Peru) or import via treaties.".to_string(),
+                ),
+                MarketGood::Copper => (
+                    if matches!(era, GameEra::Late1885 | GameEra::Endgame1910) {
+                        87
+                    } else {
+                        62
+                    },
+                    "Expand Copper Mines / Secure Copper Colonies",
+                    "Build or Import (World Market)",
+                    "Patch 1.15 strategic resource! Demand explodes with Electricity, Power Plants, and Radios. Top regions: SW England, USA, Chile, Peru, Australia, Katanga, Northern Rhodesia.".to_string(),
+                ),
+                MarketGood::Oil => (
+                    if matches!(era, GameEra::Late1885 | GameEra::Endgame1910) {
+                        89
+                    } else {
+                        55
+                    },
+                    "Build Oil Rigs or Acquire Foreign Oil",
+                    "Build or Import (World Market)",
+                    "Do NOT flip every PM to Oil at once! Expand Baku, Texas, California, Khuzestan, Iraq, or Borneo, or use Investment Rights abroad.".to_string(),
+                ),
+                MarketGood::Rubber => (
+                    74,
+                    "Expand Rubber Plantations / Import",
+                    "Build or Import (World Market)",
+                    "Critical for late-game Radios, Automobiles, and Electrics. Colonize Congo/Niger Delta or take Indochina/Amazonas early.".to_string(),
+                ),
+                MarketGood::MunitionsArms => (
+                    84,
+                    "Stabilize Arms, Artillery & Munitions Now",
+                    "Build in MAPI Hub",
+                    "Shortages crush army Offense/Defense by up to -75%! Keep domestic military factories profitable (subsidize in war if needed) before mobilizing.".to_string(),
+                ),
+                MarketGood::Paper => (
+                    64,
+                    "Build Paper Mills (Sulfur PM)",
+                    "Build in MAPI Hub",
+                    "Paper feeds Universities and Gov. Administrations. Keep Paper cheap inside your Capital University hub.".to_string(),
+                ),
+                MarketGood::Fabric => (
+                    58,
+                    "Expand Cotton Plantations / Livestock Ranches",
+                    "Build or Import (World Market)",
+                    "Cheap Fabric keeps early Construction and Clothes affordable — easy to cover with World Market imports if land is tight.".to_string(),
+                ),
+                MarketGood::Grain => (
+                    60,
+                    "Import Food or Build Grain Farms",
+                    "Build or Import (World Market)",
+                    "Expensive Grain hurts lower-strata SoL and raises radicals. Prefer World Market imports early so you don't strengthen Landowners with farms!".to_string(),
+                ),
+            };
+
+        if good == MarketGood::Paper && !rank.is_recognized() {
+            detail.push_str(" (Unrecognized warning: do NOT spam Gov. Admins for tax capacity — only keep bureaucracy >= 0!)");
+        }
+
+        let total_score = base_urgency + weight;
+        let urgency = if pressure == PricePressure::Shortage {
+            "URGENT SHORTAGE"
+        } else if weight >= 80 {
+            "HIGH PRIORITY"
+        } else {
+            "QUEUE SOON"
+        };
+
+        scored.push((
+            total_score,
+            BuildAction {
+                good,
+                pressure,
+                priority_rank: 0,
+                urgency,
+                action_title: title,
+                detail,
+                sourcing,
+            },
+        ));
+    }
+
+    scored.sort_by(|a, b| b.0.cmp(&a.0));
+    scored
+        .into_iter()
+        .enumerate()
+        .map(|(i, (_, mut act))| {
+            act.priority_rank = (i + 1) as u32;
+            act
+        })
+        .collect()
+}
+
 // ==================== UNIT TESTS ====================
 
 #[cfg(test)]
@@ -1649,5 +2027,77 @@ mod tests {
             .map(|r| r.tech.id)
             .collect();
         assert!(uni_all.contains(&"nationalism") || uni_all.contains(&"stock_exchange"));
+    }
+
+    #[test]
+    fn test_all_country_starting_techs_valid() {
+        for c in playable_countries().iter().chain(archetypes().iter()) {
+            for tid in c.starting_techs {
+                assert!(
+                    tech_by_id(tid).is_some(),
+                    "Country '{}' references unknown starting tech '{}'",
+                    c.id,
+                    tid
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_super_company_guides_present() {
+        let count = meta_guides()
+            .iter()
+            .filter(|e| e.tags.contains(&"super-company"))
+            .count();
+        assert_eq!(count, 4);
+    }
+
+    #[test]
+    fn test_multi_army_summary_aggregates_totals() {
+        let formations = vec![
+            ArmyFormation {
+                name: "Main".to_string(),
+                battalions: 60,
+                doctrine: ArmyDoctrine::Standard5050,
+                tier: ArmyTechTier::Skirmish,
+                mob: MobilizationOptions::default(),
+            },
+            ArmyFormation {
+                name: "Wall".to_string(),
+                battalions: 40,
+                doctrine: ArmyDoctrine::DefenseInfantry100,
+                tier: ArmyTechTier::Skirmish,
+                mob: MobilizationOptions::default(),
+            },
+            ArmyFormation {
+                name: "Raid".to_string(),
+                battalions: 20,
+                doctrine: ArmyDoctrine::CavBlitz5050,
+                tier: ArmyTechTier::Line,
+                mob: MobilizationOptions::default(),
+            },
+        ];
+        let summary = calc_multi_army_summary(&formations);
+        assert_eq!(summary.total_battalions, 120);
+        assert_eq!(summary.total_infantry, 30 + 40 + 10);
+        assert_eq!(summary.total_artillery, 30);
+        assert_eq!(summary.total_cavalry, 10);
+        assert!(!summary.combined_goods.is_empty());
+    }
+
+    #[test]
+    fn test_market_helper_prioritizes_shortages_and_local_goods() {
+        let input = vec![
+            (MarketGood::Fabric, PricePressure::Expensive),
+            (MarketGood::Iron, PricePressure::Expensive),
+            (MarketGood::Electricity, PricePressure::Shortage),
+            (MarketGood::Copper, PricePressure::Shortage),
+        ];
+        let actions = advise_build_order(&input, CountryRank::GreatPower, GameEra::Late1885);
+        assert_eq!(actions.len(), 4);
+        assert_eq!(actions[0].good, MarketGood::Electricity);
+        assert_eq!(actions[0].sourcing, "Build Locally (Non-Tradable)");
+        assert_eq!(actions[1].good, MarketGood::Copper);
+        assert_eq!(actions[1].pressure, PricePressure::Shortage);
     }
 }

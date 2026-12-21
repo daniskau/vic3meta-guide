@@ -1,6 +1,6 @@
 # Victoria 3 META Companion (`vic3meta-guide`)
 
-A fast, lightweight, offline-first **native Rust GUI** companion app for **Victoria 3 (Patch 1.15.3 "Ivan-Chai" / *State & Revolution*)** targeting **Windows 11 (x86_64)** — designed with a clean, calm **modern dark mode**, comfortable larger text, adjustable **UI Zoom (`100%`–`145%` + `A-`/`A+`)**, an interactive **Tech Rush Advisor**, and an **Always-On-Top** pin mode for Borderless Fullscreen play.
+A fast, lightweight, offline-first **native Rust GUI** companion app for **Victoria 3 (Patch 1.15.3 "Ivan-Chai" / *State & Revolution*)** targeting **Windows 11 (x86_64)** — designed with a clean, calm **modern dark mode**, comfortable larger text, adjustable **UI Zoom (`100%`–`145%` + `A-`/`A+`)**, and an **Always-On-Top** pin mode for Borderless Fullscreen play.
 
 ---
 
@@ -16,7 +16,7 @@ Just want to run the app without installing Rust or developer tools?
 2. Double-click **`vic3meta-guide.exe`** to launch.
 3. **If Windows SmartScreen appears** (*"Windows protected your PC"*): this is normal for unsigned open-source `.exe` files. Click **More info** → **Run anyway**.
 
-*(Tips: Use the **`100%`–`145%` / `A-` / `A+`** text zoom buttons in the top bar for comfortable reading on a second monitor, and click **Pin on Top** while playing Victoria 3 in Borderless Fullscreen.)*
+*(Tips: Use **`Text: A-  100%  115%  130%  145%  A+`** in the top bar for comfortable reading on a second monitor, and click **Pin on Top** while playing Victoria 3 in Borderless Fullscreen.)*
 
 ---
 
@@ -81,44 +81,43 @@ This compiles an optimized, stripped standalone binary with no console window at
 
 ## Automated GitHub Releases
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `cargo test` and `cargo build --release --locked` on `windows-latest` for every push and PR to `main` (uploading `vic3meta-guide.exe` as a workflow artifact). Pushing a version tag like `v0.2.0` automatically creates a GitHub Release with `vic3meta-guide.exe` attached.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `cargo test` and `cargo build --release --locked` on `windows-latest` for every push and PR to `main` (uploading `vic3meta-guide.exe` as a workflow artifact). Pushing a version tag like `v0.3.0` automatically creates a GitHub Release with `vic3meta-guide.exe` attached.
 
 ---
 
-## Features
+## Features (v0.3.0)
 
-### 1. Country & Playstyle Launcher
-- **24 curated starting countries** with aliases (`uk`, `usa`, `china`, `ottomans`, etc.) plus **4 custom country archetypes** so any country you type gets a tailored plan.
-- **8 strategic playstyles** with `Best Fit` badges highlighting recommended pairings, recent campaigns quick-resume, and local auto-persistence.
+### 1. Country & Playstyle Launcher + Separate Saved Campaigns
+- **24 curated starting countries** (with aliases like `uk`, `usa`, `china`, `ottomans`) + **4 custom country archetypes**, each pre-loaded with accurate **1836 starting laws and starting techs**.
+- **Saved Campaigns Manager:** Each run stores its own separate checklist, researched techs, active laws, era, and notes — switch between campaigns cleanly or start a fresh run anytime.
 
-### 2. Tailored Campaign Roadmap
-- Interactive phase-by-phase checklist (**Day 0**, **Early 1836–1854**, **Mid 1855–1884**, **Late 1885–1936**) covering country openers, MAPI resource states (including **1.15 Copper**), bottlenecks, signature mechanics, Power Bloc & Company picks, and playstyle milestones.
+### 2. Live **Up Next** Sidebar & Tailored Campaign Roadmap
+- Bottom-left sidebar displays your live, clickable **Next Roadmap Step**, **Next Best Tech**, and **Top Law Reform** — click any card to jump directly to it.
+- Interactive phase-by-phase checklist (**Day 0**, **Early 1836–1854**, **Mid 1855–1884**, **Late 1885–1936**).
 
-### 3. Interactive Tech Rush Advisor (NEW in v0.2.0)
-- **28 high-impact Patch 1.15.3 META technologies** across `Production`, `Society`, and `Military` with prerequisite tracking.
-- Highlights your single **"Next Best Tech to Research"** tailored to your playstyle, nation rank (recognized vs unrecognized), and current era, plus **Up Next** runner-ups and one-click **"Mark as Researched"**.
+### 3. Interactive Tech Rush Advisor (Accurate 1836 Starts)
+- **28 high-impact Patch 1.15.3 META technologies** across `Production`, `Society`, and `Military` with prerequisite checking and country-accurate **1836 starting techs** pre-checked on fresh runs (plus a **"Load 1836 Starting Techs"** reset button).
 
-### 4. Patch 1.15.3 META Guides (`32` Guides)
-Searchable, category- and era-filtered library covering **1.9 (World Market/Companies)**, **1.13 (Naval Overhaul)**, and **1.15.3 ("Ivan-Chai" / *State & Revolution*)**:
-- **Construction Loop & PM Staggering** (depressing inputs -15% to -30% first, state-by-state transitions, 1.15.3 Bulk Building Actions)
-- **Copper Resource (1.15)** alongside Oil & Rubber (SW England, USA, Chile, Peru, Australia, Katanga, Northern Rhodesia; General Electric, Sumitomo, Norsk Hydro)
-- **Socialism & Politics Rework (1.15)** — **Factory Councils** prerequisite for **Council Republic**, autonomous Trade Union law pushing & purges, Regime Change exporting, flat political strength rebalance, Women's Suffrage female commanders
-- **Literacy Tuning (1.13+)** — slowed weekly literacy growth (0.5% → 0.1%) making early Public Schools + stacked Capital Universities critical
-- **Reworked War Support (1.15)** — dynamic 0–100% scale, no auto-capitulation at 0% (double-zero stalemate), **Mid-War Goal Enforcement**, and infamy-free **Mirror War Goals**
-- **Post-1.13 4-Class Navy Rework** — physical ships (Capital, Cruiser, Torpedo Craft, Supply), Ship Designer/Flagships, Torpedo/Sub Wolfpacks, single high-rank admiral per fleet, Coaling Stations, **1.15 Auto-Replace queue**, and **Cold System** sea freezes
-- **1.15.3 Treaty Articles** — *Become Protectorate* & *Become Tributary*
+### 4. **"What Should I Build Next?"** Market Helper *(NEW in v0.3.0)*
+- Mark any of 16 core Patch 1.15.3 goods (`Iron`, `Coal`, `Copper`, `Electricity`, `Transportation`, `Steel`, `Tools`, `Oil`, `Rubber`, `Paper`, etc.) as **+25%+ Expensive** or **Shortage!** — or click presets (`Iron-Frame Loop`, `Steel-Frame Transition`, `1.15 Electrics & Copper`).
+- Generates an instant prioritized build queue specifying **Build Locally (Non-Tradable)**, **Build in MAPI Hub**, or **Build or Import (World Market)**.
 
-### 5. Five Integrated Decision Calculators
-1. **Construction Loop & Deficit Calculator** — Wooden / Iron-Frame / Steel-Frame / Arc-Welded exact inputs, price % sliders, weekly cost, £/CP, supporting buildings, rank-aware deficit verdict.
-2. **Law Reform & Tax Yield Advisor** — Top 3 highest-ROI next reforms (reflects 1.15 Factory Councils → Council Republic path) + workforce-based taxation comparator.
-3. **Army & 4-Class Navy Builder** — Army `50/50 Standard`, `100% Inf Defense`, `50/50 Cav Blitz`, `50/40/10 Combined` + mobilization options & supply estimates; **4-Class Navy** (`Balanced Battlefleet`, `Torpedo/Sub Wolfpack`, `Overseas Expeditionary`) with Capital/Cruiser/Torpedo/Supply counts & safe landing capacity.
-4. **Infamy, Power Bloc & 1.15 Treaties** — Decay rate, years to `<25` / `0`, coalition alerts, `Become Protectorate/Tributary`, and 1.15 War Support reminders.
-5. **State & MAPI Hub Scanner** — Scores Construction / Heavy Industry / Consumer Trade roles with **Copper Mines (1.15 Electrics)** and Coaling Port traits.
+### 5. **SUPER Companies** META Series & Full Patch 1.15.3 Guide Library (`36` Guides)
+- One-click **`SUPER Companies Guide (4)`** button in **META Guides** covering:
+  1. Vertical integration, **Investment Rights**, and **Regional HQs** using *foreign* investment pools.
+  2. **Company Charters Tier List** (`Investment > Industry > Trade >> Colonization`) & the **Temporary Monopoly Kickstart** trick.
+  3. **Prestige Goods & Cultural Obsession Farming** (Top 3 Global Producer + 100 Prosperity + 2x intoxicant obsession odds).
+  4. **Best SUPER Companies by Era (1.15.3)** — **Erste Brünner**, Krupp/Carnegie/Cockerill, General Electric/Sumitomo/Norsk Hydro (Copper/Electrics), Ford, and Shell/Standard Oil/Branobel.
+- Full coverage of **1.15.3 ("Ivan-Chai" / *State & Revolution*)**: dynamic 0–100% War Support & Mid-War Enforcement, post-1.13 4-class Navy rework, Factory Councils → Council Republic, and 1.15 Copper.
 
-### 6. Readability & Companion QoL
-- Clean, calm **modern dark mode** with larger proportional fonts (`14.5px` body).
-- Persistent top-bar **Text Zoom (`A-` / `100%` / `115%` / `130%` / `145%` / `A+`)** buttons.
-- **Pin on Top** mode for Borderless Fullscreen and auto-saved **Campaign Notes** drawer.
+### 6. Multi-Formation Army & 4-Class Navy Planner *(Upgraded in v0.3.0)*
+- Plan your **entire empire's army mix** across multiple editable formations (`50/50 Standard`, `70/30 Early Line`, `100% Inf Defense`, `50/50 Cav Blitz`, `50/40/10 Combined`) with per-formation roles, commander trait pairings, **combined empire totals**, and **aggregated wartime supply demand** — alongside the **4-class Navy Builder** (`Balanced Battlefleet`, `Torpedo/Sub Wolfpack`, `Overseas Expeditionary`).
+
+### 7. Additional Decision Calculators
+- **Construction Loop & Deficit Calculator** (Wooden / Iron-Frame / Steel-Frame / Arc-Welded, price % sliders, £/CP, rank-aware deficit verdict)
+- **Law Reform & Tax Yield Advisor** (top 3 next reforms + workforce-based taxation comparator)
+- **Infamy, Power Bloc & 1.15 Treaties** (decay rate, `<25`/`0` timers, coalition alerts)
+- **State & MAPI Hub Scanner** (scores Construction, Heavy Industry, and Consumer/Trade roles including **1.15 Copper**)
 
 ## License
 

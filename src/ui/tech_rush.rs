@@ -155,6 +155,13 @@ pub fn render_tech_rush(app: &mut Vic3App, ui: &mut Ui) {
                     if ui.small_button("Reset All").clicked() {
                         app.state.researched_techs.clear();
                     }
+                    if ui
+                        .small_button("Load 1836 Starting Techs")
+                        .on_hover_text("Reset checklist to this nation's accurate 1836 starting techs")
+                        .clicked()
+                    {
+                        app.apply_country_starting_techs();
+                    }
                 });
             });
 

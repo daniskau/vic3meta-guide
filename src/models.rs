@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum GameEra {
@@ -362,6 +362,7 @@ pub struct CountryProfile {
     pub is_archetype: bool,
     pub summary: &'static str,
     pub starting_laws: CurrentLaws,
+    pub starting_techs: &'static [&'static str],
     pub key_states: &'static [&'static str],
     pub bottlenecks: &'static [&'static str],
     pub day_one_moves: &'static [&'static str],
@@ -540,6 +541,21 @@ fn default_ui_zoom() -> f32 {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SavedCampaign {
+    pub key: String,
+    pub display_name: String,
+    pub country_id: String,
+    pub custom_country_name: String,
+    pub custom_archetype_id: String,
+    pub direction: PlayDirection,
+    pub era: GameEra,
+    pub completed_steps: HashSet<String>,
+    pub researched_techs: HashSet<String>,
+    pub current_laws: CurrentLaws,
+    pub notes: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CampaignState {
     pub active_country_id: String,
     pub custom_country_name: String,
@@ -555,6 +571,10 @@ pub struct CampaignState {
     pub ui_zoom: f32,
     #[serde(default)]
     pub researched_techs: HashSet<String>,
+    #[serde(default)]
+    pub active_campaign_key: String,
+    #[serde(default)]
+    pub saved_campaigns: HashMap<String, SavedCampaign>,
 }
 
 impl Default for CampaignState {
@@ -572,6 +592,8 @@ impl Default for CampaignState {
             recent_campaigns: Vec::new(),
             ui_zoom: default_ui_zoom(),
             researched_techs: HashSet::new(),
+            active_campaign_key: String::new(),
+            saved_campaigns: HashMap::new(),
         }
     }
 }

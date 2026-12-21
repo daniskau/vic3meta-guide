@@ -4,8 +4,8 @@ use crate::data::meta_guides;
 use crate::models::{GameEra, MetaCategory};
 use crate::theme::{
     card_panel, pill_badge, section_heading, tier_badge, ACCENT_PRIMARY, ACCENT_PRIMARY_SOFT,
-    BG_ELEVATED, BG_INPUT, BORDER_SUBTLE, COLOR_CRIMSON, COLOR_CRIMSON_BG, COLOR_GREEN,
-    COLOR_GREEN_BG, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY,
+    BG_ELEVATED, BG_INPUT, BORDER_SUBTLE, COLOR_AMBER, COLOR_AMBER_BG, COLOR_CRIMSON,
+    COLOR_CRIMSON_BG, COLOR_GREEN, COLOR_GREEN_BG, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use crate::ui::Vic3App;
 
@@ -23,6 +23,30 @@ pub fn render_compendium(app: &mut Vic3App, ui: &mut Ui) {
                 app.comp_search.clear();
                 app.comp_category = None;
                 app.comp_era = None;
+                app.comp_super_companies_only = false;
+            }
+            let sc_active = app.comp_super_companies_only;
+            let sc_btn = egui::Button::new(
+                RichText::new("SUPER Companies Guide (4)")
+                    .size(12.5_f32)
+                    .strong()
+                    .color(if sc_active { COLOR_AMBER } else { TEXT_PRIMARY }),
+            )
+            .fill(if sc_active {
+                COLOR_AMBER_BG
+            } else {
+                BG_ELEVATED
+            })
+            .stroke(Stroke::new(
+                1.0_f32,
+                if sc_active { COLOR_AMBER } else { BORDER_SUBTLE },
+            ));
+            if ui.add(sc_btn).clicked() {
+                app.comp_super_companies_only = !app.comp_super_companies_only;
+                if app.comp_super_companies_only {
+                    app.comp_category = Some(MetaCategory::CompaniesWorldMarket);
+                    app.comp_era = None;
+                }
             }
         });
 
@@ -64,6 +88,7 @@ pub fn render_compendium(app: &mut Vic3App, ui: &mut Ui) {
     let q = app.comp_search.trim().to_lowercase();
     let entries: Vec<_> = meta_guides()
         .iter()
+        .filter(|e| !app.comp_super_companies_only || e.tags.contains(&"super-company"))
         .filter(|e| app.comp_category.map_or(true, |c| e.category == c))
         .filter(|e| app.comp_era.map_or(true, |er| e.era == er))
         .filter(|e| {

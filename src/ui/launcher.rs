@@ -53,8 +53,74 @@ pub fn render_launcher(app: &mut Vic3App, ctx: &egui::Context) {
                         );
                     });
 
-                    // Recent campaigns quick resume
-                    if !app.state.recent_campaigns.is_empty() {
+                    // Saved Campaigns Manager (separate progress, techs, laws & notes per run)
+                    if !app.state.saved_campaigns.is_empty() {
+                        ui.add_space(10.0_f32);
+                        card_panel(ui, |ui| {
+                            ui.label(
+                                RichText::new("Saved Campaigns")
+                                    .size(15.0_f32)
+                                    .strong()
+                                    .color(TEXT_PRIMARY),
+                            );
+                            ui.add_space(4.0_f32);
+                            let mut saved_list: Vec<_> =
+                                app.state.saved_campaigns.values().cloned().collect();
+                            saved_list.sort_by(|a, b| a.display_name.cmp(&b.display_name));
+
+                            let mut resume_key: Option<String> = None;
+                            let mut delete_key: Option<String> = None;
+
+                            ui.horizontal_wrapped(|ui| {
+                                for s in saved_list {
+                                    Frame::new()
+                                        .fill(BG_ELEVATED)
+                                        .stroke(Stroke::new(1.0_f32, BORDER_SUBTLE))
+                                        .corner_radius(CornerRadius::same(6))
+                                        .inner_margin(Margin::symmetric(10, 6))
+                                        .show(ui, |ui| {
+                                            ui.horizontal(|ui| {
+                                                ui.vertical(|ui| {
+                                                    ui.label(
+                                                        RichText::new(format!(
+                                                            "{} - {}",
+                                                            s.display_name,
+                                                            s.direction.short_label()
+                                                        ))
+                                                        .size(13.0_f32)
+                                                        .strong()
+                                                        .color(TEXT_PRIMARY),
+                                                    );
+                                                    ui.label(
+                                                        RichText::new(format!(
+                                                            "{} · {}/28 techs · {} steps",
+                                                            s.era.short_label(),
+                                                            s.researched_techs.len(),
+                                                            s.completed_steps.len()
+                                                        ))
+                                                        .size(11.5_f32)
+                                                        .color(TEXT_MUTED),
+                                                    );
+                                                });
+                                                if ui.small_button("Resume").clicked() {
+                                                    resume_key = Some(s.key.clone());
+                                                }
+                                                if ui.small_button("Delete").clicked() {
+                                                    delete_key = Some(s.key.clone());
+                                                }
+                                            });
+                                        });
+                                }
+                            });
+
+                            if let Some(k) = resume_key {
+                                app.start_or_resume_campaign(Some(k), false);
+                            }
+                            if let Some(k) = delete_key {
+                                app.delete_saved_campaign(&k);
+                            }
+                        });
+                    } else if !app.state.recent_campaigns.is_empty() {
                         ui.add_space(8.0_f32);
                         ui.horizontal_wrapped(|ui| {
                             ui.label(RichText::new("Recent:").size(13.0_f32).color(TEXT_MUTED));
@@ -329,13 +395,36 @@ fn render_direction_picker(app: &mut Vic3App, ui: &mut Ui) {
             });
 
         ui.add_space(8.0_f32);
-        let cta_text = format!(
-            "Start Companion: {}  -  {}",
-            active_name,
-            app.state.direction.short_label()
-        );
+        let sel_key = app.current_selection_key();
+        let has_saved = app.state.saved_campaigns.contains_key(&sel_key);
+        let cta_text = if has_saved {
+            format!(
+                "Resume Saved Run: {}  -  {}",
+                active_name,
+                app.state.direction.short_label()
+            )
+        } else {
+            format!(
+                "Start New Run: {}  -  {}",
+                active_name,
+                app.state.direction.short_label()
+            )
+        };
         if primary_button(ui, &cta_text, ui.available_width(), 44.0_f32).clicked() {
-            app.enter_dashboard();
+            app.start_or_resume_campaign(None, false);
+        }
+        if has_saved {
+            ui.add_space(4.0_f32);
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new("This country + playstyle already has a saved campaign.")
+                        .size(12.0_f32)
+                        .color(TEXT_MUTED),
+                );
+                if ui.small_button("Start Fresh Run").clicked() {
+                    app.start_or_resume_campaign(None, true);
+                }
+            });
         }
     });
 }

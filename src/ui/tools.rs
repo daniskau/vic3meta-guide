@@ -1,9 +1,10 @@
-use egui::{Color32, ComboBox, RichText, ScrollArea, Slider, Ui};
+use egui::{Color32, ComboBox, RichText, ScrollArea, Slider, TextEdit, Ui};
 
 use crate::engine::{
-    calc_army_plan, calc_construction_loop, calc_infamy_plan, calc_navy_plan, calc_tax_comparison,
-    evaluate_state_hub, recommend_next_law, ArmyDoctrine, ArmyTechTier, ConstructionPM,
-    NavyDoctrine, VerdictLevel,
+    advise_build_order, calc_construction_loop, calc_infamy_plan, calc_multi_army_summary,
+    calc_navy_plan, calc_tax_comparison, evaluate_state_hub, recommend_next_law, ArmyDoctrine,
+    ArmyFormation, ArmyTechTier, ConstructionPM, MarketGood, MobilizationOptions, NavyDoctrine,
+    PricePressure, VerdictLevel,
 };
 use crate::models::{
     CitizenshipLaw, EconomicLaw, EducationLaw, LandReformLaw, PolicingLaw, TaxationLaw, TradeLaw,
@@ -398,100 +399,224 @@ pub fn render_law_tax_tool(app: &mut Vic3App, ui: &mut Ui) {
     });
 }
 
-// ==================== 3. ARMY & NAVY BUILDER ====================
+// ==================== 3. MULTI-FORMATION ARMY & NAVY PLANNER ====================
 
 pub fn render_military_tool(app: &mut Vic3App, ui: &mut Ui) {
-    let army = calc_army_plan(
-        app.army_battalions,
-        app.army_doctrine,
-        app.army_tier,
-        app.army_mob,
-    );
+    let summary = calc_multi_army_summary(&app.formations);
     let navy = calc_navy_plan(app.navy_ships, app.navy_doctrine);
 
     ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
         card_panel(ui, |ui| {
-            section_heading(ui, "Army Composition Builder (50/50 META)");
-            ui.add_space(6.0_f32);
-
-            ui.columns(2, |cols| {
-                cols[0].add(Slider::new(&mut app.army_battalions, 10..=300).text("Battalions"));
-                cols[0].horizontal(|ui| {
-                    ui.label("Doctrine:");
-                    ComboBox::from_id_salt("army_doc")
-                        .selected_text(app.army_doctrine.label())
-                        .show_ui(ui, |ui| {
-                            for d in ArmyDoctrine::ALL {
-                                ui.selectable_value(&mut app.army_doctrine, d, d.label());
-                            }
+            ui.horizontal_wrapped(|ui| {
+                section_heading(ui, "Multi-Formation Army Planner");
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.small_button("+ Raid Corps").clicked() {
+                        app.formations.push(ArmyFormation {
+                            name: format!("Raid Corps {}", app.formations.len() + 1),
+                            battalions: 20,
+                            doctrine: ArmyDoctrine::CavBlitz5050,
+                            tier: ArmyTechTier::Skirmish,
+                            mob: MobilizationOptions {
+                                chocolate: false,
+                                liquor: false,
+                                first_aid: false,
+                                radios: false,
+                                forced_march: true,
+                            },
                         });
-                });
-                cols[0].horizontal(|ui| {
-                    ui.label("Tech Tier:");
-                    ComboBox::from_id_salt("army_tier")
-                        .selected_text(app.army_tier.label())
-                        .show_ui(ui, |ui| {
-                            for t in ArmyTechTier::ALL {
-                                ui.selectable_value(&mut app.army_tier, t, t.label());
-                            }
+                    }
+                    if ui.small_button("+ Defense Wall").clicked() {
+                        app.formations.push(ArmyFormation {
+                            name: format!("Defense Wall {}", app.formations.len() + 1),
+                            battalions: 40,
+                            doctrine: ArmyDoctrine::DefenseInfantry100,
+                            tier: ArmyTechTier::Skirmish,
+                            mob: MobilizationOptions {
+                                chocolate: false,
+                                liquor: false,
+                                first_aid: true,
+                                radios: false,
+                                forced_march: false,
+                            },
                         });
+                    }
+                    if ui.small_button("+ Offense Stack").clicked() {
+                        app.formations.push(ArmyFormation {
+                            name: format!("Breakthrough {}", app.formations.len() + 1),
+                            battalions: 60,
+                            doctrine: ArmyDoctrine::Standard5050,
+                            tier: ArmyTechTier::Skirmish,
+                            mob: MobilizationOptions::default(),
+                        });
+                    }
                 });
-
-                cols[1].label(
-                    RichText::new("Mobilization Options (for GP Wars)")
-                        .strong()
-                        .color(TEXT_PRIMARY),
-                );
-                cols[1].checkbox(&mut app.army_mob.chocolate, "Chocolate (+Morale / Stats)");
-                cols[1].checkbox(&mut app.army_mob.liquor, "Liquor (+Offense / Defense)");
-                cols[1].checkbox(&mut app.army_mob.first_aid, "First Aid / Opium (Fewer deaths)");
-                cols[1].checkbox(&mut app.army_mob.radios, "Radios / Recon (+15% late game)");
-                cols[1].checkbox(&mut app.army_mob.forced_march, "Forced March / Extra Supplies");
             });
+            ui.label(
+                RichText::new("Plan your whole empire's force mix (breakthrough stacks, defense walls, early line, colonial raid corps) with combined wartime supply totals.")
+                    .size(13.5_f32)
+                    .color(TEXT_SECONDARY),
+            );
         });
 
-        ui.add_space(12.0_f32);
+        ui.add_space(10.0_f32);
         ui.horizontal_wrapped(|ui| {
-            metric_tile(ui, "Infantry", &format!("{}", army.infantry), "Frontline & Org anchor", ACCENT_PRIMARY);
-            metric_tile(ui, "Artillery", &format!("{}", army.artillery), "Primary kill-rate DPS", COLOR_CRIMSON);
-            metric_tile(ui, "Cavalry", &format!("{}", army.cavalry), "Rapid occupation", COLOR_AMBER);
             metric_tile(
                 ui,
-                "Est. Stats",
-                &format!("{:.1} / {:.1}", army.avg_offense, army.avg_defense),
-                "Offense / Defense",
-                COLOR_PURPLE,
+                "Total Battalions",
+                &format!("{}", summary.total_battalions),
+                &format!("{} formations", summary.formations.len()),
+                TEXT_PRIMARY,
             );
             metric_tile(
                 ui,
-                "Generals Split",
-                &format!("{} Atk / {} Def", army.attack_generals, army.defense_generals),
+                "Total Infantry",
+                &format!("{}", summary.total_infantry),
+                "Line & org anchor",
+                ACCENT_PRIMARY,
+            );
+            metric_tile(
+                ui,
+                "Total Artillery",
+                &format!("{}", summary.total_artillery),
+                "Kill-rate DPS",
+                COLOR_CRIMSON,
+            );
+            metric_tile(
+                ui,
+                "Total Cavalry",
+                &format!("{}", summary.total_cavalry),
+                "Fast occupation",
+                COLOR_AMBER,
+            );
+            metric_tile(
+                ui,
+                "Generals Needed",
+                &format!(
+                    "{} Atk / {} Def",
+                    summary.total_attack_generals, summary.total_defense_generals
+                ),
                 "Assign by trait",
                 COLOR_GREEN,
             );
         });
 
-        ui.add_space(12.0_f32);
-        verdict_box(
-            ui,
-            "Doctrine Summary",
-            army.kill_rate_note,
-            ACCENT_PRIMARY,
-            ACCENT_PRIMARY_SOFT,
-        );
+        ui.add_space(10.0_f32);
 
-        ui.add_space(12.0_f32);
+        // Editable Formation Cards
+        let mut remove_idx: Option<usize> = None;
+        let can_remove = app.formations.len() > 1;
+        for (i, formation) in app.formations.iter_mut().enumerate() {
+            let rep = &summary.formations[i];
+            card_panel(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.add(
+                        TextEdit::singleline(&mut formation.name)
+                            .desired_width(210.0_f32),
+                    );
+                    pill_badge(
+                        ui,
+                        &format!("Inf {}", rep.plan.infantry),
+                        ACCENT_PRIMARY,
+                        ACCENT_PRIMARY_SOFT,
+                    );
+                    pill_badge(
+                        ui,
+                        &format!("Art {}", rep.plan.artillery),
+                        COLOR_CRIMSON,
+                        COLOR_CRIMSON_BG,
+                    );
+                    if rep.plan.cavalry > 0 {
+                        pill_badge(
+                            ui,
+                            &format!("Cav {}", rep.plan.cavalry),
+                            COLOR_AMBER,
+                            COLOR_AMBER_BG,
+                        );
+                    }
+                    pill_badge(
+                        ui,
+                        &format!("{:.1} / {:.1} Off/Def", rep.plan.avg_offense, rep.plan.avg_defense),
+                        COLOR_PURPLE,
+                        ACCENT_PRIMARY_SOFT,
+                    );
+                    if can_remove {
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.small_button("Remove").clicked() {
+                                remove_idx = Some(i);
+                            }
+                        });
+                    }
+                });
+                ui.add_space(6.0_f32);
+                ui.columns(2, |cols| {
+                    cols[0].add(Slider::new(&mut formation.battalions, 6..=200).text("Battalions"));
+                    cols[0].horizontal(|ui| {
+                        ui.label("Doctrine:");
+                        ComboBox::from_id_salt(("army_doc", i))
+                            .selected_text(formation.doctrine.label())
+                            .show_ui(ui, |ui| {
+                                for d in ArmyDoctrine::ALL {
+                                    ui.selectable_value(&mut formation.doctrine, d, d.label());
+                                }
+                            });
+                    });
+                    cols[0].horizontal(|ui| {
+                        ui.label("Tech Tier:");
+                        ComboBox::from_id_salt(("army_tier", i))
+                            .selected_text(formation.tier.label())
+                            .show_ui(ui, |ui| {
+                                for t in ArmyTechTier::ALL {
+                                    ui.selectable_value(&mut formation.tier, t, t.label());
+                                }
+                            });
+                    });
+                    cols[0].label(
+                        RichText::new(format!("Role: {}", rep.recommended_role))
+                            .size(12.5_f32)
+                            .color(COLOR_GREEN),
+                    );
+                    cols[0].label(
+                        RichText::new(format!("Commander Traits: {}", rep.commander_traits))
+                            .size(12.0_f32)
+                            .color(TEXT_MUTED),
+                    );
+                    cols[0].label(
+                        RichText::new(rep.plan.kill_rate_note)
+                            .size(12.0_f32)
+                            .color(TEXT_SECONDARY),
+                    );
+
+                    cols[1].label(
+                        RichText::new("Mobilization Options")
+                            .size(13.0_f32)
+                            .strong()
+                            .color(TEXT_PRIMARY),
+                    );
+                    cols[1].checkbox(&mut formation.mob.chocolate, "Chocolate (+Morale / Stats)");
+                    cols[1].checkbox(&mut formation.mob.liquor, "Liquor (+Offense / Defense)");
+                    cols[1].checkbox(&mut formation.mob.first_aid, "First Aid / Opium (Fewer deaths)");
+                    cols[1].checkbox(&mut formation.mob.radios, "Radios / Recon (+15% late game)");
+                    cols[1].checkbox(&mut formation.mob.forced_march, "Forced March / Extra Supplies");
+                });
+            });
+            ui.add_space(8.0_f32);
+        }
+        if let Some(idx) = remove_idx {
+            app.formations.remove(idx);
+        }
+
+        ui.add_space(4.0_f32);
         ui.columns(2, |cols| {
             card_panel(&mut cols[0], |ui| {
                 ui.set_width(ui.available_width());
                 ui.label(
-                    RichText::new("Estimated Wartime Supply Demand")
+                    RichText::new("Combined Empire Wartime Supply Demand")
                         .size(15.0_f32)
                         .strong()
                         .color(COLOR_AMBER),
                 );
                 ui.add_space(4.0_f32);
-                for (good, units) in &army.goods_demand {
+                for (good, units) in &summary.combined_goods {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(*good).strong().color(TEXT_PRIMARY));
                         ui.label(
@@ -546,6 +671,153 @@ pub fn render_military_tool(app: &mut Vic3App, ui: &mut Ui) {
                 );
             });
         });
+    });
+}
+
+// ==================== 6. "WHAT SHOULD I BUILD NEXT?" MARKET HELPER ====================
+
+pub fn render_market_helper(app: &mut Vic3App, ui: &mut Ui) {
+    let rank = app.active_country_profile().rank;
+    let era = app.state.era;
+
+    ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
+        card_panel(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                section_heading(ui, "What Should I Build Next? (Market Helper)");
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.small_button("Clear All").clicked() {
+                        app.market_pressures.clear();
+                    }
+                    if ui.small_button("1.15 Electrics & Copper").clicked() {
+                        app.market_pressures.clear();
+                        app.market_pressures.insert(MarketGood::Electricity, PricePressure::Shortage);
+                        app.market_pressures.insert(MarketGood::Copper, PricePressure::Shortage);
+                        app.market_pressures.insert(MarketGood::Coal, PricePressure::Expensive);
+                        app.market_pressures.insert(MarketGood::Rubber, PricePressure::Expensive);
+                    }
+                    if ui.small_button("Steel-Frame Transition").clicked() {
+                        app.market_pressures.clear();
+                        app.market_pressures.insert(MarketGood::Steel, PricePressure::Shortage);
+                        app.market_pressures.insert(MarketGood::Glass, PricePressure::Expensive);
+                        app.market_pressures.insert(MarketGood::Explosives, PricePressure::Expensive);
+                        app.market_pressures.insert(MarketGood::Transportation, PricePressure::Expensive);
+                    }
+                    if ui.small_button("Iron-Frame Loop").clicked() {
+                        app.market_pressures.clear();
+                        app.market_pressures.insert(MarketGood::Iron, PricePressure::Shortage);
+                        app.market_pressures.insert(MarketGood::Tools, PricePressure::Expensive);
+                        app.market_pressures.insert(MarketGood::Wood, PricePressure::Expensive);
+                    }
+                });
+            });
+            ui.label(
+                RichText::new("Mark any goods that are currently Expensive (+25%+) or in Shortage in your market to get an instant prioritized build queue.")
+                    .size(13.5_f32)
+                    .color(TEXT_SECONDARY),
+            );
+            ui.add_space(10.0_f32);
+
+            ui.columns(2, |cols| {
+                for (idx, good) in MarketGood::ALL.iter().enumerate() {
+                    let ui = &mut cols[idx % 2];
+                    let cur = app
+                        .market_pressures
+                        .get(good)
+                        .copied()
+                        .unwrap_or(PricePressure::Normal);
+
+                    subtle_box().show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.horizontal(|ui| {
+                            ui.vertical(|ui| {
+                                ui.label(RichText::new(good.label()).strong().color(TEXT_PRIMARY));
+                                ui.label(RichText::new(good.group()).size(11.5_f32).color(TEXT_MUTED));
+                            });
+                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                for p in [PricePressure::Shortage, PricePressure::Expensive, PricePressure::Normal] {
+                                    let active = cur == p;
+                                    let (fg, bg) = match p {
+                                        PricePressure::Shortage => (COLOR_CRIMSON, COLOR_CRIMSON_BG),
+                                        PricePressure::Expensive => (COLOR_AMBER, COLOR_AMBER_BG),
+                                        PricePressure::Normal => (TEXT_SECONDARY, ACCENT_PRIMARY_SOFT),
+                                    };
+                                    let btn = egui::Button::new(
+                                        RichText::new(p.label())
+                                            .size(12.0_f32)
+                                            .color(if active { fg } else { TEXT_MUTED }),
+                                    )
+                                    .fill(if active { bg } else { egui::Color32::TRANSPARENT });
+                                    if ui.add(btn).clicked() {
+                                        if p == PricePressure::Normal {
+                                            app.market_pressures.remove(good);
+                                        } else {
+                                            app.market_pressures.insert(*good, p);
+                                        }
+                                    }
+                                }
+                            });
+                        });
+                    });
+                    ui.add_space(5.0_f32);
+                }
+            });
+        });
+
+        ui.add_space(12.0_f32);
+
+        let pairs: Vec<(MarketGood, PricePressure)> = app
+            .market_pressures
+            .iter()
+            .map(|(k, v)| (*k, *v))
+            .collect();
+        let actions = advise_build_order(&pairs, rank, era);
+
+        if actions.is_empty() {
+            verdict_box(
+                ui,
+                "All Goods Balanced",
+                "Mark any expensive (+25%+) or shortage goods above (or click a preset button) to generate your prioritized build order.",
+                COLOR_GREEN,
+                COLOR_GREEN_BG,
+            );
+        } else {
+            card_panel(ui, |ui| {
+                section_heading(ui, &format!("Prioritized Build Queue ({})", actions.len()));
+                ui.add_space(6.0_f32);
+                for act in actions {
+                    let (fg, bg) = match act.pressure {
+                        PricePressure::Shortage => (COLOR_CRIMSON, COLOR_CRIMSON_BG),
+                        _ => (COLOR_AMBER, COLOR_AMBER_BG),
+                    };
+                    subtle_box().show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.horizontal_wrapped(|ui| {
+                            pill_badge(
+                                ui,
+                                &format!("#{}", act.priority_rank),
+                                ACCENT_PRIMARY,
+                                ACCENT_PRIMARY_SOFT,
+                            );
+                            pill_badge(ui, act.urgency, fg, bg);
+                            pill_badge(ui, act.sourcing, COLOR_GREEN, COLOR_GREEN_BG);
+                            ui.label(
+                                RichText::new(format!("{}: {}", act.good.label(), act.action_title))
+                                    .strong()
+                                    .size(14.5_f32)
+                                    .color(TEXT_PRIMARY),
+                            );
+                        });
+                        ui.add_space(2.0_f32);
+                        ui.label(
+                            RichText::new(&act.detail)
+                                .size(13.0_f32)
+                                .color(TEXT_SECONDARY),
+                        );
+                    });
+                    ui.add_space(6.0_f32);
+                }
+            });
+        }
     });
 }
 

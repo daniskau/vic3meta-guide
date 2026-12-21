@@ -93,6 +93,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::ReligiousSchools,
             policing: PolicingLaw::DedicatedPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange", "empiricism", "atmospheric_engine", "mechanical_tools", "railways"],
         key_states: &[
             "Midlands (Iron + Coal + High Pop — prime heavy industry hub)",
             "Lancashire (Coal + Iron + Textiles + Harbor)",
@@ -151,6 +152,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::DedicatedPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange", "empiricism", "atmospheric_engine", "mechanical_tools"],
         key_states: &[
             "Rhone (Iron + Coal + Silk — premier construction hub)",
             "Alsace-Lorraine (Huge Iron + Coal — guard from Prussia!)",
@@ -209,6 +211,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::PublicSchools,
             policing: PolicingLaw::DedicatedPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange", "empiricism", "atmospheric_engine", "mechanical_tools"],
         key_states: &[
             "Silesia (Massive Coal + Iron + Wood + Pop — #1 starting hub)",
             "Rhineland (Coal + Iron + Steel synergy)",
@@ -267,6 +270,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::ReligiousSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange", "empiricism", "atmospheric_engine"],
         key_states: &[
             "Bohemia (S-tier Iron + Coal + Tools + High Pop)",
             "Moravia (Coal + Iron + Textiles)",
@@ -324,6 +328,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "empiricism"],
         key_states: &[
             "Moscow (Massive pop + Wood + Iron hub)",
             "Perm / Ural (Iron + Coal + Wood mining powerhouse)",
@@ -381,6 +386,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange", "empiricism", "atmospheric_engine", "mechanical_tools"],
         key_states: &[
             "Pennsylvania (God-tier Coal + Iron + Wood + Huge Pop)",
             "New York (Financial/Trade/Consumer/Uni powerhouse)",
@@ -438,6 +444,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::NoPolice,
         },
+        starting_techs: &[],
         key_states: &[
             "Shanxi (Insane Iron + Coal + Pop — China's Ruhr)",
             "Shandong (Massive Pop + Coal + Iron)",
@@ -495,6 +502,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &[],
         key_states: &[
             "Kansai (Coal + Iron + Silk + High Pop — prime #1 hub)",
             "Kanto (Huge Pop + Iron + Services + Admin)",
@@ -553,6 +561,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::NoPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare"],
         key_states: &[
             "Eastern Thrace (Capital + Trade + Services + High Pop)",
             "Hudavendigar / Aydin (Iron + Coal + Wood + Silk)",
@@ -609,6 +618,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::ReligiousSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange"],
         key_states: &[
             "Asturias / Castile (Best Coal + Iron stack)",
             "Catalonia (Pop + Industry + Harbor)",
@@ -665,6 +675,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange"],
         key_states: &[
             "Minas Gerais (Best Iron + Gold + Wood hub in South America)",
             "Sao Paulo (Coffee + Migration + Industry powerhouse)",
@@ -721,6 +732,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::ReligiousSchools,
             policing: PolicingLaw::DedicatedPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange", "empiricism", "atmospheric_engine", "mechanical_tools", "railways"],
         key_states: &[
             "Wallonia (Absolute S-tier Iron + Coal + Tools + High Pop)",
             "Flanders (Massive Textiles + Port + Trade Center)",
@@ -773,6 +785,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::PublicSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange", "empiricism", "atmospheric_engine"],
         key_states: &[
             "Svealand (High pop + Iron + Wood + Admin)",
             "Norrland (Insane Iron + Wood mining)",
@@ -827,6 +840,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange", "empiricism"],
         key_states: &[
             "Piedmont (Iron + Coal + Silk + High Pop — prime hub)",
             "Lombardy (Once liberated: elite pop & silk)",
@@ -881,6 +895,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::NoPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange"],
         key_states: &[
             "Sicily (World #1 Sulfur monopoly + Iron)",
             "Campania (Huge Pop + Trade + Agriculture)",
@@ -932,6 +947,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::ReligiousSchools,
             policing: PolicingLaw::DedicatedPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange", "empiricism", "atmospheric_engine"],
         key_states: &[
             "Holland (Financial hub + Trade + Port + Pop)",
             "Gelre (Light industry & Wood)",
@@ -985,6 +1001,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange"],
         key_states: &[
             "Bihar (God-tier Iron + Coal + Huge Pop)",
             "Bengal (Massive Pop + Opium + Silk + Harbor)",
@@ -1041,6 +1058,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::NoPolice,
         },
+        starting_techs: &["line_infantry"],
         key_states: &[
             "Lower Egypt (Huge Pop + Cotton + Harbor)",
             "Upper Egypt (Iron + Sulfur + Agriculture)",
@@ -1096,6 +1114,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::NoPolice,
         },
+        starting_techs: &[],
         key_states: &[
             "Irak Adjemi / Tehran (High pop + Iron + Coal)",
             "Tabriz (Coal + Iron + Wood)",
@@ -1150,6 +1169,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::NoPolice,
         },
+        starting_techs: &["line_infantry"],
         key_states: &[
             "Punjab (Insane pop + Iron + Agriculture + Opium)",
             "Kashmir (Iron + Wood + Silk)",
@@ -1202,6 +1222,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::NoPolice,
         },
+        starting_techs: &[],
         key_states: &[
             "Pyongyang / Yangseo (Insane Coal + Iron + Pop)",
             "Gyeonggi (Seoul — huge pop + Silk + Services)",
@@ -1252,6 +1273,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::ReligiousSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange"],
         key_states: &[
             "Mexico (Capital + Iron + Coal + Pop)",
             "California (Insane Gold Rush + Migration + Oil!)",
@@ -1305,6 +1327,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::NoPolice,
         },
+        starting_techs: &[],
         key_states: &[
             "Hausaland (Huge pop + Iron + Agriculture)",
             "Niger Delta (Conquer ASAP — ports + massive late-game Oil & Rubber!)",
@@ -1356,6 +1379,7 @@ static COUNTRIES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::NoPolice,
         },
+        starting_techs: &[],
         key_states: &[
             "Tonkin (Elite Coal + Iron + Pop + Port)",
             "Mekong (Massive Rice + Rubber + Pop)",
@@ -1411,6 +1435,7 @@ static ARCHETYPES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &["line_infantry", "napoleonic_warfare", "stock_exchange", "empiricism"],
         key_states: &[
             "Capital State / Best Coal+Iron state (stack ALL early construction here for MAPI efficiency)",
             "Primary Harbor state (World Market Trade Centers + Shipbuilding)",
@@ -1462,6 +1487,7 @@ static ARCHETYPES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::NoPolice,
         },
+        starting_techs: &[],
         key_states: &[
             "Highest-pop state with Iron & Wood (early Construction loop hub)",
             "Coastal trade hub (World Market access once opened)",
@@ -1512,6 +1538,7 @@ static ARCHETYPES: &[CountryProfile] = &[
             education: EducationLaw::NoSchools,
             policing: PolicingLaw::NoPolice,
         },
+        starting_techs: &[],
         key_states: &[
             "Capital state (keep EVERYTHING centralized to avoid infra/MAPI waste)",
         ],
@@ -1558,6 +1585,7 @@ static ARCHETYPES: &[CountryProfile] = &[
             education: EducationLaw::ReligiousSchools,
             policing: PolicingLaw::LocalPolice,
         },
+        starting_techs: &["line_infantry", "stock_exchange", "empiricism"],
         key_states: &[
             "Primary industrial state (piggyback on overlord's cheap steel/iron/coal!)",
         ],

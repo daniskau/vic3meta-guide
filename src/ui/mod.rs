@@ -4,6 +4,8 @@ mod roadmap;
 mod tech_rush;
 mod tools;
 
+use std::collections::HashMap;
+
 use eframe::Storage;
 use egui::{
     Align, Color32, CornerRadius, Frame, Layout, Margin, RichText, Stroke, TextEdit, Vec2,
@@ -12,10 +14,14 @@ use egui::{
 
 use crate::data::{country_by_id, CountriesFilterGroup};
 use crate::engine::{
-    generate_roadmap, recommend_next_law, recommend_next_techs, ArmyDoctrine, ArmyTechTier,
-    ConstructionPM, ConstructionPriceMods, MobilizationOptions, NavyDoctrine, StateTraits,
+    generate_roadmap, recommend_next_law, recommend_next_techs, ArmyDoctrine, ArmyFormation,
+    ArmyTechTier, ConstructionPM, ConstructionPriceMods, MarketGood, MobilizationOptions,
+    NavyDoctrine, PricePressure, StateTraits,
 };
-use crate::models::{CampaignState, CountryProfile, GameEra, MetaCategory, RoadmapPhase, TechTree};
+use crate::models::{
+    CampaignState, CountryProfile, GameEra, MetaCategory, PlayDirection, RoadmapPhase,
+    SavedCampaign, TechTree,
+};
 use crate::theme::{
     pill_badge, zoom_controls, ACCENT_PRIMARY, ACCENT_PRIMARY_SOFT, BG_CANVAS, BG_ELEVATED,
     BG_INPUT, BG_SIDEBAR, BORDER_SUBTLE, COLOR_AMBER, COLOR_GREEN, COLOR_GREEN_BG, TEXT_MUTED,
@@ -34,6 +40,7 @@ pub enum Screen {
 pub enum DashboardTab {
     Roadmap,
     TechRush,
+    MarketHelper,
     Compendium,
     ConstructionTool,
     LawTaxTool,
@@ -43,13 +50,14 @@ pub enum DashboardTab {
 }
 
 impl DashboardTab {
-    const ALL: [(DashboardTab, &'static str); 8] = [
+    const ALL: [(DashboardTab, &'static str); 9] = [
         (DashboardTab::Roadmap, "Campaign Roadmap"),
         (DashboardTab::TechRush, "Tech Rush Advisor"),
+        (DashboardTab::MarketHelper, "Build Next Helper"),
         (DashboardTab::Compendium, "META Guides"),
         (DashboardTab::ConstructionTool, "Construction Calc"),
         (DashboardTab::LawTaxTool, "Law & Tax Advisor"),
-        (DashboardTab::MilitaryTool, "Army & Navy Builder"),
+        (DashboardTab::MilitaryTool, "Army & Navy Planner"),
         (DashboardTab::DiploTool, "Infamy & Power Blocs"),
         (DashboardTab::StatePlanner, "State MAPI Scanner"),
     ];
@@ -78,6 +86,7 @@ pub struct Vic3App {
     pub comp_search: String,
     pub comp_category: Option<MetaCategory>,
     pub comp_era: Option<GameEra>,
+    pub comp_super_companies_only: bool,
 
     // Construction tool state
     pub cons_pm: ConstructionPM,
@@ -90,13 +99,13 @@ pub struct Vic3App {
     pub tax_worker_pct: f64,
     pub tax_upper_pct: f64,
 
-    // Military tool state
-    pub army_battalions: u32,
-    pub army_doctrine: ArmyDoctrine,
-    pub army_tier: ArmyTechTier,
-    pub army_mob: MobilizationOptions,
+    // Multi-Formation Army & Navy planner state
+    pub formations: Vec<ArmyFormation>,
     pub navy_ships: u32,
     pub navy_doctrine: NavyDoctrine,
+
+    // Market Helper state
+    pub market_pressures: HashMap<MarketGood, PricePressure>,
 
     // Diplomacy tool state
     pub diplo_infamy: f64,
@@ -144,6 +153,7 @@ impl Vic3App {
             comp_search: String::new(),
             comp_category: None,
             comp_era: None,
+            comp_super_companies_only: false,
             cons_pm: ConstructionPM::IronFrame,
             cons_sectors: 15,
             cons_weekly_surplus: 25_000.0,
@@ -151,12 +161,10 @@ impl Vic3App {
             tax_peasant_pct: 45.0,
             tax_worker_pct: 45.0,
             tax_upper_pct: 10.0,
-            army_battalions: 60,
-            army_doctrine: ArmyDoctrine::Standard5050,
-            army_tier: ArmyTechTier::Skirmish,
-            army_mob: MobilizationOptions::default(),
+            formations: default_formations(),
             navy_ships: 60,
             navy_doctrine: NavyDoctrine::BalancedScreen,
+            market_pressures: HashMap::new(),
             diplo_infamy: 12.0,
             diplo_planned_add: 18.0,
             diplo_influence_bonus: 15.0,
@@ -196,14 +204,111 @@ impl Vic3App {
         }
     }
 
-    pub fn enter_dashboard(&mut self) {
-        let key = (self.state.active_country_id.clone(), self.state.direction);
-        self.state.recent_campaigns.retain(|r| r != &key);
-        self.state.recent_campaigns.insert(0, key);
+    pub fn campaign_key_for(&self, country_id: &str, custom_name: &str, dir: PlayDirection) -> String {
+        let base = if !custom_name.trim().is_empty() {
+            custom_name.trim().to_lowercase().replace(' ', "_")
+        } else {
+            country_id.to_string()
+        };
+        format!("{}__{}", base, dir.short_label().to_lowercase().replace(' ', "_"))
+    }
+
+    pub fn current_selection_key(&self) -> String {
+        let cname = if self.use_custom_country {
+            self.state.custom_country_name.as_str()
+        } else {
+            ""
+        };
+        self.campaign_key_for(&self.state.active_country_id, cname, self.state.direction)
+    }
+
+    pub fn save_current_campaign(&mut self) {
+        if self.state.active_campaign_key.is_empty() {
+            return;
+        }
+        let key = self.state.active_campaign_key.clone();
+        let saved = SavedCampaign {
+            key: key.clone(),
+            display_name: self.active_country_display_name(),
+            country_id: self.state.active_country_id.clone(),
+            custom_country_name: if self.use_custom_country {
+                self.state.custom_country_name.clone()
+            } else {
+                String::new()
+            },
+            custom_archetype_id: self.state.custom_archetype_id.clone(),
+            direction: self.state.direction,
+            era: self.state.era,
+            completed_steps: self.state.completed_steps.clone(),
+            researched_techs: self.state.researched_techs.clone(),
+            current_laws: self.state.current_laws,
+            notes: self.state.notes.clone(),
+        };
+        self.state.saved_campaigns.insert(key, saved);
+    }
+
+    pub fn apply_country_starting_techs(&mut self) {
+        let starting = self.active_country_profile().starting_techs;
+        self.state.researched_techs = starting.iter().map(|s| (*s).to_string()).collect();
+    }
+
+    pub fn start_or_resume_campaign(&mut self, key_override: Option<String>, force_fresh: bool) {
+        // Persist whatever campaign was previously active before switching
+        self.save_current_campaign();
+
+        let target_key = key_override.unwrap_or_else(|| self.current_selection_key());
+
+        if !force_fresh {
+            if let Some(saved) = self.state.saved_campaigns.get(&target_key).cloned() {
+                self.state.active_campaign_key = saved.key;
+                self.state.active_country_id = saved.country_id;
+                self.use_custom_country = !saved.custom_country_name.is_empty();
+                self.state.custom_country_name = saved.custom_country_name;
+                self.state.custom_archetype_id = saved.custom_archetype_id;
+                self.state.direction = saved.direction;
+                self.state.era = saved.era;
+                self.state.completed_steps = saved.completed_steps;
+                self.state.researched_techs = saved.researched_techs;
+                self.state.current_laws = saved.current_laws;
+                self.state.notes = saved.notes;
+                self.active_tab = DashboardTab::Roadmap;
+                self.screen = Screen::Dashboard;
+                return;
+            }
+        }
+
+        // Fresh run pre-populated with accurate 1836 starting laws & techs
+        let profile = self.active_country_profile();
+        self.state.active_campaign_key = target_key;
+        self.state.era = GameEra::Early1836;
+        self.state.completed_steps.clear();
+        self.state.current_laws = profile.starting_laws;
+        self.state.researched_techs = profile
+            .starting_techs
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect();
+        self.state.notes.clear();
+
+        let recent_key = (self.state.active_country_id.clone(), self.state.direction);
+        self.state.recent_campaigns.retain(|r| r != &recent_key);
+        self.state.recent_campaigns.insert(0, recent_key);
         self.state.recent_campaigns.truncate(6);
 
+        self.save_current_campaign();
         self.active_tab = DashboardTab::Roadmap;
         self.screen = Screen::Dashboard;
+    }
+
+    pub fn delete_saved_campaign(&mut self, key: &str) {
+        self.state.saved_campaigns.remove(key);
+        if self.state.active_campaign_key == key {
+            self.state.active_campaign_key.clear();
+        }
+    }
+
+    pub fn enter_dashboard(&mut self) {
+        self.start_or_resume_campaign(None, false);
     }
 
     fn roadmap_progress_pct(&self) -> f32 {
@@ -222,6 +327,7 @@ impl Vic3App {
 
 impl eframe::App for Vic3App {
     fn save(&mut self, storage: &mut dyn Storage) {
+        self.save_current_campaign();
         if let Ok(json) = serde_json::to_string(&self.state) {
             storage.set_string(STORAGE_KEY, json);
         }
@@ -288,6 +394,7 @@ fn render_dashboard(app: &mut Vic3App, ctx: &egui::Context) {
 
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if ui.button("Change Country").clicked() {
+                        app.save_current_campaign();
                         app.screen = Screen::Launcher;
                     }
 
@@ -536,6 +643,7 @@ fn render_dashboard(app: &mut Vic3App, ctx: &egui::Context) {
         .show(ctx, |ui| match app.active_tab {
             DashboardTab::Roadmap => roadmap::render_roadmap(app, ui),
             DashboardTab::TechRush => tech_rush::render_tech_rush(app, ui),
+            DashboardTab::MarketHelper => tools::render_market_helper(app, ui),
             DashboardTab::Compendium => compendium::render_compendium(app, ui),
             DashboardTab::ConstructionTool => tools::render_construction_tool(app, ui),
             DashboardTab::LawTaxTool => tools::render_law_tax_tool(app, ui),
@@ -543,4 +651,42 @@ fn render_dashboard(app: &mut Vic3App, ctx: &egui::Context) {
             DashboardTab::DiploTool => tools::render_diplo_tool(app, ui),
             DashboardTab::StatePlanner => tools::render_state_planner(app, ui),
         });
+}
+
+fn default_formations() -> Vec<ArmyFormation> {
+    vec![
+        ArmyFormation {
+            name: "Main Breakthrough".to_string(),
+            battalions: 60,
+            doctrine: ArmyDoctrine::Standard5050,
+            tier: ArmyTechTier::Skirmish,
+            mob: MobilizationOptions::default(),
+        },
+        ArmyFormation {
+            name: "Frontline Defense Wall".to_string(),
+            battalions: 40,
+            doctrine: ArmyDoctrine::DefenseInfantry100,
+            tier: ArmyTechTier::Skirmish,
+            mob: MobilizationOptions {
+                chocolate: false,
+                liquor: false,
+                first_aid: true,
+                radios: false,
+                forced_march: false,
+            },
+        },
+        ArmyFormation {
+            name: "Colonial / Raid Corps".to_string(),
+            battalions: 20,
+            doctrine: ArmyDoctrine::CavBlitz5050,
+            tier: ArmyTechTier::Line,
+            mob: MobilizationOptions {
+                chocolate: false,
+                liquor: false,
+                first_aid: false,
+                radios: false,
+                forced_march: true,
+            },
+        },
+    ]
 }
