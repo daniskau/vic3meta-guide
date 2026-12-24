@@ -1,6 +1,6 @@
 [package]
 name = "vic3meta-guide"
-version = "0.3.1"
+version = "0.3.2"
 edition = "2021"
 description = "Lightweight native Rust GUI companion app for Victoria 3 META strategies and interactive decision tools"
 license = "MIT"

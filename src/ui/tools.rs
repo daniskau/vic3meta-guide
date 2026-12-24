@@ -233,58 +233,124 @@ pub fn render_law_tax_tool(app: &mut Vic3App, ui: &mut Ui) {
             );
             ui.add_space(8.0_f32);
 
-            ui.horizontal_wrapped(|ui| {
-                ComboBox::from_id_salt("law_econ")
-                    .selected_text(format!("Econ: {}", app.state.current_laws.economic.label()))
-                    .show_ui(ui, |ui| {
-                        for l in EconomicLaw::ALL {
-                            ui.selectable_value(&mut app.state.current_laws.economic, l, l.label());
-                        }
-                    });
-                ComboBox::from_id_salt("law_trade")
-                    .selected_text(format!("Trade: {}", app.state.current_laws.trade.label()))
-                    .show_ui(ui, |ui| {
-                        for l in TradeLaw::ALL {
-                            ui.selectable_value(&mut app.state.current_laws.trade, l, l.label());
-                        }
-                    });
-                ComboBox::from_id_salt("law_tax")
-                    .selected_text(format!("Tax: {}", app.state.current_laws.taxation.label()))
-                    .show_ui(ui, |ui| {
-                        for l in TaxationLaw::ALL {
-                            ui.selectable_value(&mut app.state.current_laws.taxation, l, l.label());
-                        }
-                    });
-                ComboBox::from_id_salt("law_land")
-                    .selected_text(format!("Land: {}", app.state.current_laws.land_reform.label()))
-                    .show_ui(ui, |ui| {
-                        for l in LandReformLaw::ALL {
-                            ui.selectable_value(&mut app.state.current_laws.land_reform, l, l.label());
-                        }
-                    });
-                ComboBox::from_id_salt("law_edu")
-                    .selected_text(format!("Schools: {}", app.state.current_laws.education.label()))
-                    .show_ui(ui, |ui| {
-                        for l in EducationLaw::ALL {
-                            ui.selectable_value(&mut app.state.current_laws.education, l, l.label());
-                        }
-                    });
-                ComboBox::from_id_salt("law_pol")
-                    .selected_text(format!("Police: {}", app.state.current_laws.policing.label()))
-                    .show_ui(ui, |ui| {
-                        for l in PolicingLaw::ALL {
-                            ui.selectable_value(&mut app.state.current_laws.policing, l, l.label());
-                        }
-                    });
-                ComboBox::from_id_salt("law_cit")
-                    .selected_text(format!("Citizenship: {}", app.state.current_laws.citizenship.label()))
-                    .show_ui(ui, |ui| {
-                        for l in CitizenshipLaw::ALL {
-                            ui.selectable_value(&mut app.state.current_laws.citizenship, l, l.label());
-                        }
-                    });
-                if ui.small_button("Load 1836 Starting Laws").clicked() {
-                    app.state.current_laws = app.active_country_profile().starting_laws;
+            let avail = ui.available_width();
+            let num_cols = if avail >= 920.0_f32 {
+                4
+            } else if avail >= 660.0_f32 {
+                3
+            } else if avail >= 420.0_f32 {
+                2
+            } else {
+                1
+            };
+
+            ui.columns(num_cols, |cols| {
+                let mut col_idx = 0usize;
+                let mut next_col = || -> usize {
+                    let i = col_idx % num_cols;
+                    col_idx += 1;
+                    i
+                };
+
+                {
+                    let ui = &mut cols[next_col()];
+                    let w = ui.available_width().max(80.0_f32);
+                    ComboBox::from_id_salt("law_econ")
+                        .width(w)
+                        .truncate()
+                        .selected_text(format!("Econ: {}", app.state.current_laws.economic.label()))
+                        .show_ui(ui, |ui| {
+                            for l in EconomicLaw::ALL {
+                                ui.selectable_value(&mut app.state.current_laws.economic, l, l.label());
+                            }
+                        });
+                }
+                {
+                    let ui = &mut cols[next_col()];
+                    let w = ui.available_width().max(80.0_f32);
+                    ComboBox::from_id_salt("law_trade")
+                        .width(w)
+                        .truncate()
+                        .selected_text(format!("Trade: {}", app.state.current_laws.trade.label()))
+                        .show_ui(ui, |ui| {
+                            for l in TradeLaw::ALL {
+                                ui.selectable_value(&mut app.state.current_laws.trade, l, l.label());
+                            }
+                        });
+                }
+                {
+                    let ui = &mut cols[next_col()];
+                    let w = ui.available_width().max(80.0_f32);
+                    ComboBox::from_id_salt("law_tax")
+                        .width(w)
+                        .truncate()
+                        .selected_text(format!("Tax: {}", app.state.current_laws.taxation.label()))
+                        .show_ui(ui, |ui| {
+                            for l in TaxationLaw::ALL {
+                                ui.selectable_value(&mut app.state.current_laws.taxation, l, l.label());
+                            }
+                        });
+                }
+                {
+                    let ui = &mut cols[next_col()];
+                    let w = ui.available_width().max(80.0_f32);
+                    ComboBox::from_id_salt("law_land")
+                        .width(w)
+                        .truncate()
+                        .selected_text(format!("Land: {}", app.state.current_laws.land_reform.label()))
+                        .show_ui(ui, |ui| {
+                            for l in LandReformLaw::ALL {
+                                ui.selectable_value(&mut app.state.current_laws.land_reform, l, l.label());
+                            }
+                        });
+                }
+                {
+                    let ui = &mut cols[next_col()];
+                    let w = ui.available_width().max(80.0_f32);
+                    ComboBox::from_id_salt("law_edu")
+                        .width(w)
+                        .truncate()
+                        .selected_text(format!("Schools: {}", app.state.current_laws.education.label()))
+                        .show_ui(ui, |ui| {
+                            for l in EducationLaw::ALL {
+                                ui.selectable_value(&mut app.state.current_laws.education, l, l.label());
+                            }
+                        });
+                }
+                {
+                    let ui = &mut cols[next_col()];
+                    let w = ui.available_width().max(80.0_f32);
+                    ComboBox::from_id_salt("law_pol")
+                        .width(w)
+                        .truncate()
+                        .selected_text(format!("Police: {}", app.state.current_laws.policing.label()))
+                        .show_ui(ui, |ui| {
+                            for l in PolicingLaw::ALL {
+                                ui.selectable_value(&mut app.state.current_laws.policing, l, l.label());
+                            }
+                        });
+                }
+                {
+                    let ui = &mut cols[next_col()];
+                    let w = ui.available_width().max(80.0_f32);
+                    ComboBox::from_id_salt("law_cit")
+                        .width(w)
+                        .truncate()
+                        .selected_text(format!("Citizenship: {}", app.state.current_laws.citizenship.label()))
+                        .show_ui(ui, |ui| {
+                            for l in CitizenshipLaw::ALL {
+                                ui.selectable_value(&mut app.state.current_laws.citizenship, l, l.label());
+                            }
+                        });
+                }
+                {
+                    let ui = &mut cols[next_col()];
+                    if ui
+                        .add(egui::Button::new("Load 1836 Starting Laws").wrap())
+                        .clicked()
+                    {
+                        app.state.current_laws = app.active_country_profile().starting_laws;
+                    }
                 }
             });
 
@@ -332,9 +398,18 @@ pub fn render_law_tax_tool(app: &mut Vic3App, ui: &mut Ui) {
         card_panel(ui, |ui| {
             section_heading(ui, "Taxation Yield Comparator");
             ui.add_space(6.0_f32);
-            ui.add(Slider::new(&mut app.tax_peasant_pct, 0.0..=95.0).text("Subsistence Peasants %"));
-            ui.add(Slider::new(&mut app.tax_worker_pct, 0.0..=95.0).text("Workers / Machinists / Clerks %"));
-            ui.add(Slider::new(&mut app.tax_upper_pct, 0.0..=80.0).text("Capitalists / Aristocrats %"));
+            let narrow_sliders = ui.available_width() < 440.0_f32;
+            let render_slider = |ui: &mut Ui, val: &mut f64, range: std::ops::RangeInclusive<f64>, label: &str| {
+                if narrow_sliders {
+                    ui.label(RichText::new(label).size(13.0_f32).color(TEXT_SECONDARY));
+                    ui.add(Slider::new(val, range));
+                } else {
+                    ui.add(Slider::new(val, range).text(label));
+                }
+            };
+            render_slider(ui, &mut app.tax_peasant_pct, 0.0..=95.0, "Subsistence Peasants %");
+            render_slider(ui, &mut app.tax_worker_pct, 0.0..=95.0, "Workers / Machinists / Clerks %");
+            render_slider(ui, &mut app.tax_upper_pct, 0.0..=80.0, "Capitalists / Aristocrats %");
 
             let report = calc_tax_comparison(
                 app.tax_peasant_pct,
@@ -374,7 +449,7 @@ pub fn render_law_tax_tool(app: &mut Vic3App, ui: &mut Ui) {
                     ui,
                     frac,
                     &format!("Index {:.0}", e.index_score),
-                    (ui.available_width() - 8.0_f32).max(160.0_f32),
+                    (ui.available_width() - 8.0_f32).max(80.0_f32),
                     20.0_f32,
                     if is_best { COLOR_AMBER } else { ACCENT_PRIMARY },
                 );
@@ -1018,4 +1093,107 @@ pub fn render_state_planner(app: &mut Vic3App, ui: &mut Ui) {
             }
         });
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::CampaignState;
+    use crate::ui::{DashboardTab, Screen};
+
+    fn test_app() -> Vic3App {
+        let mut state = CampaignState::default();
+        state.current_laws.economic = EconomicLaw::CooperativeOwnership;
+        state.current_laws.land_reform = LandReformLaw::CommercializedAgriculture;
+        state.current_laws.taxation = TaxationLaw::ConsumptionBased;
+        state.current_laws.citizenship = CitizenshipLaw::NationalSupremacy;
+        Vic3App {
+            screen: Screen::Dashboard,
+            active_tab: DashboardTab::LawTaxTool,
+            state,
+            show_notes: false,
+            launcher_search: String::new(),
+            launcher_group: crate::data::CountriesFilterGroup::All,
+            use_custom_country: false,
+            roadmap_phase_filter: None,
+            roadmap_hide_done: false,
+            tech_tree_filter: None,
+            tech_hide_done: false,
+            comp_search: String::new(),
+            comp_category: None,
+            comp_era: None,
+            comp_super_companies_only: false,
+            cons_pm: ConstructionPM::IronFrame,
+            cons_sectors: 15,
+            cons_weekly_surplus: 25_000.0,
+            cons_price_mods: Default::default(),
+            tax_peasant_pct: 45.0,
+            tax_worker_pct: 45.0,
+            tax_upper_pct: 10.0,
+            formations: Vec::new(),
+            navy_ships: 60,
+            navy_doctrine: NavyDoctrine::BalancedScreen,
+            market_pressures: std::collections::HashMap::new(),
+            diplo_infamy: 12.0,
+            diplo_planned_add: 18.0,
+            diplo_influence_bonus: 15.0,
+            state_traits: Default::default(),
+        }
+    }
+
+    #[test]
+    fn test_law_tax_tool_fits_narrow_screens() {
+        for panel_width in [1100.0_f32, 700.0_f32, 520.0_f32, 380.0_f32, 280.0_f32] {
+            let ctx = egui::Context::default();
+            crate::theme::apply_theme(&ctx);
+            let mut app = test_app();
+            let mut panel_right = 0.0_f32;
+
+            // Run 2 frames so egui settles layout sizing memory
+            for _ in 0..2 {
+                let raw_input = egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::pos2(0.0, 0.0),
+                        egui::vec2(panel_width, 800.0),
+                    )),
+                    ..Default::default()
+                };
+                let _ = ctx.run(raw_input, |ctx| {
+                    egui::CentralPanel::default()
+                        .frame(egui::Frame::new().inner_margin(egui::Margin::same(16)))
+                        .show(ctx, |ui| {
+                            panel_right = ui.max_rect().right();
+                            render_law_tax_tool(&mut app, ui);
+                        });
+                });
+            }
+
+            let raw_input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::pos2(0.0, 0.0),
+                    egui::vec2(panel_width, 800.0),
+                )),
+                ..Default::default()
+            };
+            let output = ctx.run(raw_input, |ctx| {
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::new().inner_margin(egui::Margin::same(16)))
+                    .show(ctx, |ui| {
+                        panel_right = ui.max_rect().right();
+                        render_law_tax_tool(&mut app, ui);
+                    });
+            });
+
+            let max_shape_right = output
+                .shapes
+                .iter()
+                .map(|cs| cs.shape.visual_bounding_rect().right())
+                .fold(0.0_f32, f32::max);
+
+            assert!(
+                max_shape_right <= panel_right + 1.0,
+                "Content overflowed viewport at width {panel_width}: max_shape_right={max_shape_right} > panel_right={panel_right}"
+            );
+        }
+    }
 }
