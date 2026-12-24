@@ -1128,7 +1128,7 @@ pub fn calc_multi_army_summary(formations: &[ArmyFormation]) -> MultiArmySummary
     }
 
     let mut combined_goods: Vec<(&'static str, f64)> = goods_map.into_iter().collect();
-    combined_goods.sort_by(|a, b| b.1.total_cmp(&a.1));
+    combined_goods.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(b.0)));
 
     MultiArmySummary {
         formations: reports,
@@ -2083,6 +2083,44 @@ mod tests {
         assert_eq!(summary.total_artillery, 30);
         assert_eq!(summary.total_cavalry, 10);
         assert!(!summary.combined_goods.is_empty());
+    }
+
+    #[test]
+    fn test_multi_army_combined_goods_deterministic_tie_breaking() {
+        let formations = vec![ArmyFormation {
+            name: "Main Stack".to_string(),
+            battalions: 60,
+            doctrine: ArmyDoctrine::Standard5050,
+            tier: ArmyTechTier::Trench,
+            mob: MobilizationOptions {
+                chocolate: true,
+                liquor: true,
+                first_aid: false,
+                radios: true,
+                forced_march: false,
+            },
+        }];
+
+        let expected = calc_multi_army_summary(&formations).combined_goods;
+        // Verify tied goods are sorted alphabetically: Artillery before Small Arms,
+        // and Liquor -> Radios -> Sugar / Groceries.
+        let names: Vec<&str> = expected.iter().map(|(g, _)| *g).collect();
+        assert_eq!(
+            names,
+            vec![
+                "Ammunition",
+                "Artillery",
+                "Small Arms",
+                "Liquor",
+                "Radios",
+                "Sugar / Groceries",
+            ]
+        );
+
+        for _ in 0..50 {
+            let summary = calc_multi_army_summary(&formations);
+            assert_eq!(summary.combined_goods, expected);
+        }
     }
 
     #[test]
